@@ -1,7 +1,7 @@
-from datetime import date
+from datetime import date, datetime
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class Me(BaseModel):
@@ -53,3 +53,95 @@ class SetupBody(BaseModel):
     exam_date: date | None = None
     my_words: str = Field(default="", max_length=160)
     subjects: list[SetupSubject] = Field(min_length=1, max_length=20)
+
+
+class SubjectSummary(BaseModel):
+    id: int
+    name: str
+    tips_key: str
+    target_grade: str
+    target_mark: int
+    position: int
+    units_total: int
+    units_done: int
+
+
+class UnitOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    subject_id: int
+    name: str
+    status: Literal["todo", "learning", "revise", "done"]
+    revise_step: int
+    next_revise_on: date | None
+    position: int
+
+
+class NoteOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    subject_id: int
+    kind: Literal["note", "mistake", "plan"]
+    title: str
+    body: str
+    updated_at: datetime
+
+
+class SubjectDetail(BaseModel):
+    subject: SubjectSummary
+    units: list[UnitOut]
+    notes: list[NoteOut]
+    tips: list[str]
+    last_mark: int | None
+    week_minutes: int
+
+
+class SubjectCreate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    name: str = Field(min_length=1, max_length=60)
+    tips_key: str = "general"
+    target_grade: str = Field(default="A", min_length=1, max_length=10)
+    target_mark: int = Field(default=75, ge=0, le=100)
+
+
+class SubjectUpdate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    name: str | None = Field(default=None, min_length=1, max_length=60)
+    tips_key: str | None = None
+    target_grade: str | None = Field(default=None, min_length=1, max_length=10)
+    target_mark: int | None = Field(default=None, ge=0, le=100)
+    position: int | None = Field(default=None, ge=0, le=1000)
+
+
+class UnitCreate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    name: str = Field(min_length=1, max_length=120)
+
+
+class UnitUpdate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    name: str | None = Field(default=None, min_length=1, max_length=120)
+    status: Literal["todo", "learning", "revise", "done"] | None = None
+    position: int | None = Field(default=None, ge=0, le=1000)
+
+
+class NoteCreate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    kind: Literal["note", "mistake", "plan"] = "note"
+    title: str = Field(min_length=1, max_length=100)
+    body: str = Field(default="", max_length=5000)
+
+
+class NoteUpdate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    kind: Literal["note", "mistake", "plan"] | None = None
+    title: str | None = Field(default=None, min_length=1, max_length=100)
+    body: str | None = Field(default=None, max_length=5000)
