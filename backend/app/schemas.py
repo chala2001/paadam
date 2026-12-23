@@ -18,6 +18,20 @@ class Me(BaseModel):
     access_ends_on: date | None
 
 
+class MeUpdate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    grade: int | None = Field(default=None, ge=10, le=13)
+    exam_date: date | None = None
+    my_words: str | None = Field(default=None, max_length=160)
+    daily_study_minutes: int | None = Field(default=None, ge=15, le=900)
+    daily_phone_minutes: int | None = Field(default=None, ge=0, le=900)
+
+
+class DeleteMeBody(BaseModel):
+    confirm: str
+
+
 class TestLoginBody(BaseModel):
     student: Literal["a", "b"]
 
