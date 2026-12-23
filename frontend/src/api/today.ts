@@ -1,5 +1,5 @@
-import { useQuery } from '@tanstack/react-query'
-import { apiGet } from './client'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { apiGet, apiSend } from './client'
 import type { SlotKind } from './timetable'
 
 export type TodaySlot = {
@@ -55,5 +55,36 @@ export function useToday() {
     queryKey: ['today'],
     queryFn: () => apiGet<Today>('/api/today'),
     retry: false,
+  })
+}
+
+export function useTickItem() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: ({ item, done }: { item: DoItem; done: boolean }) => {
+      if (item.type === 'slot') return apiSend('PUT', `/api/today/slots/${item.id}`, { done })
+      if (item.type === 'unit') return apiSend('POST', `/api/units/${item.id}/revised`)
+      return apiSend('PATCH', `/api/tasks/${item.id}`, { done })
+    },
+    onMutate: async ({ item, done }) => {
+      await client.cancelQueries({ queryKey: ['today'] })
+      const previous = client.getQueryData<Today>(['today'])
+      if (previous) {
+        client.setQueryData<Today>(['today'], {
+          ...previous,
+          do_next: previous.do_next.map((entry) =>
+            entry.type === item.type && entry.id === item.id ? { ...entry, done } : entry,
+          ),
+        })
+      }
+      return { previous }
+    },
+    onError: (_error, _vars, context) => {
+      if (context?.previous) client.setQueryData(['today'], context.previous)
+    },
+    onSettled: (_data, _error, { item }) => {
+      if (item.type === 'unit') client.invalidateQueries({ queryKey: ['subject'] })
+      return client.invalidateQueries({ queryKey: ['today'] })
+    },
   })
 }

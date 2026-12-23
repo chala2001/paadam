@@ -119,12 +119,6 @@ describe('Today', () => {
     expect(await screen.findByRole('link', { name: 'Make your timetable' })).toHaveAttribute('href', '/timetable')
   })
 
-  it('shows the Do next placeholder', async () => {
-    renderToday(sampleToday())
-    expect(await screen.findByRole('heading', { name: 'Do next' })).toBeInTheDocument()
-    expect(screen.getByLabelText('Do next')).toBeInTheDocument()
-  })
-
   it('shows studied today', async () => {
     renderToday(sampleToday())
     expect(await screen.findByText('1 h 20 min of 3 h')).toBeInTheDocument()

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { useToday, type Now, type TodaySlot } from '../api/today'
+import DoNextList from '../components/DoNextList'
 import { slotLooks } from '../components/slotLooks'
 import { focusClass, primaryButton } from '../components/styles'
 import { text } from '../text'
@@ -99,8 +100,7 @@ export default function Today() {
       <NowPanel now={data.now} />
 
       <section className="flex flex-col gap-2 lg:col-start-1 lg:row-start-3">
-        <h2 className="text-lg font-bold text-ink">{text.today.doNext}</h2>
-        <div aria-label={text.today.doNext} className="min-h-4" />
+        <DoNextList items={data.do_next} date={data.date} />
       </section>
 
       <div className="contents lg:col-start-2 lg:row-span-2 lg:row-start-2 lg:flex lg:flex-col lg:gap-4">
