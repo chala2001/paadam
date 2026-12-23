@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from app.config import settings
 from app.dates import today_colombo
 from app.db import get_engine
+from app.emails import clean_email
 from app.models import AllowedEmail, User
 
 EMAIL_SUFFIX = "@gmail.com"
@@ -20,7 +21,7 @@ class StudentError(Exception):
 
 
 def normalise_email(raw: str) -> str:
-    email = "".join(raw.split()).lower()
+    email = clean_email(raw)
     if not email.endswith(EMAIL_SUFFIX) or len(email) == len(EMAIL_SUFFIX):
         raise StudentError(f"Only {EMAIL_SUFFIX} addresses are accepted: {email}")
     return email
