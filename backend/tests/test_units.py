@@ -100,6 +100,18 @@ def test_set_revise_then_revise_through_steps(api):
     assert revised(api, unit).status_code == 409
 
 
+def test_revised_sets_last_revised_on(api, db):
+    login(api)
+    subject = add_subject(api)
+    unit = add_unit(api, subject)
+    other = add_unit(api, subject, name="Genetics")
+    patch(api, unit, status="revise")
+    assert revised(api, unit).status_code == 200
+    db.expire_all()
+    assert db.get(Unit, unit["id"]).last_revised_on == TODAY
+    assert db.get(Unit, other["id"]).last_revised_on is None
+
+
 @pytest.mark.parametrize("status", ["todo", "learning", "done"])
 def test_other_status_resets_revision(api, status):
     login(api)

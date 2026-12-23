@@ -22,6 +22,7 @@ def is_revising(unit: Unit) -> bool:
 
 
 def mark_revised(unit: Unit, today: date) -> None:
+    unit.last_revised_on = today
     gap = REVISE_GAPS_DAYS.get(unit.revise_step)
     if gap is None:
         unit.status = "done"
