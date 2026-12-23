@@ -43,6 +43,7 @@ function renderFocus(path = '/focus', today: Today = sampleTodayBase) {
     '/api/me': () => jsonResponse(sampleMe),
     '/api/today': () => jsonResponse(today),
     '/api/subjects': () => jsonResponse(subjects),
+    '/api/phone': () => jsonResponse({ day: '2026-12-23', limit: 60, total: 0, apps: [] }),
   })
   return render(
     <QueryClientProvider client={new QueryClient()}>

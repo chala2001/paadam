@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { useSubjects } from '../api/subjects'
 import { useToday } from '../api/today'
+import PhonePanel from '../components/PhonePanel'
 import { focusClass } from '../components/styles'
 import {
   BREAK_MS,
@@ -224,7 +225,9 @@ export default function Focus() {
         )}
       </section>
 
-      <section aria-label={t.phoneArea} className="min-w-0" />
+      <section aria-label={t.phoneArea} className="min-w-0">
+        <PhonePanel />
+      </section>
     </div>
   )
 }
