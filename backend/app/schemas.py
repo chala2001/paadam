@@ -145,3 +145,62 @@ class NoteUpdate(BaseModel):
     kind: Literal["note", "mistake", "plan"] | None = None
     title: str | None = Field(default=None, min_length=1, max_length=100)
     body: str | None = Field(default=None, max_length=5000)
+
+
+SlotKind = Literal["self_study", "tuition", "past_paper", "break"]
+TIME_PATTERN = r"^([01]\d|2[0-3]):[0-5][05]$"
+
+
+class SlotCreate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    weekday: int = Field(ge=0, le=6)
+    start_time: str = Field(pattern=TIME_PATTERN)
+    end_time: str = Field(pattern=TIME_PATTERN)
+    kind: SlotKind
+    subject_id: int | None = None
+    title: str = Field(default="", max_length=60)
+    note: str = Field(default="", max_length=120)
+
+
+class SlotUpdate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    weekday: int | None = Field(default=None, ge=0, le=6)
+    start_time: str | None = Field(default=None, pattern=TIME_PATTERN)
+    end_time: str | None = Field(default=None, pattern=TIME_PATTERN)
+    kind: SlotKind | None = None
+    subject_id: int | None = None
+    title: str | None = Field(default=None, max_length=60)
+    note: str | None = Field(default=None, max_length=120)
+
+
+class SlotOut(BaseModel):
+    id: int
+    subject_id: int | None
+    subject_name: str | None
+    weekday: int
+    start_time: str
+    end_time: str
+    kind: SlotKind
+    title: str
+    note: str
+
+
+class UnslottedSubject(BaseModel):
+    id: int
+    name: str
+
+
+class GapOut(BaseModel):
+    subject_id: int
+    subject_name: str
+    weekday: int
+    start_time: str
+    end_time: str
+
+
+class TimetableOut(BaseModel):
+    slots: list[SlotOut]
+    unslotted: list[UnslottedSubject]
+    gap: GapOut | None
