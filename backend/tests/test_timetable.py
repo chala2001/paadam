@@ -227,3 +227,113 @@ def test_other_student_is_404(db):
     assert b.get("/api/timetable").json()["slots"] == [own]
     assert len(a.get("/api/timetable").json()["slots"]) == 1
     add_slot(b, subject_b, start_time="15:00", end_time="16:00", weekday=3)
+
+
+def named(api, name):
+    return add_subject(api, name=name)
+
+
+def test_unslotted_order_and_slotted_excluded(api):
+    login(api)
+    first, second, third = named(api, "A"), named(api, "B"), named(api, "C")
+    add_slot(api, second, kind="tuition")
+    data = api.get("/api/timetable").json()
+    assert data["unslotted"] == [{"id": first["id"], "name": "A"}, {"id": third["id"], "name": "C"}]
+    assert data["gap"]["subject_id"] == first["id"]
+    assert data["gap"]["subject_name"] == "A"
+
+
+def test_empty_timetable_gap_is_monday_afternoon(api):
+    login(api)
+    subject = named(api, "A")
+    assert api.get("/api/timetable").json()["gap"] == {
+        "subject_id": subject["id"],
+        "subject_name": "A",
+        "weekday": 0,
+        "start_time": "16:00",
+        "end_time": "16:30",
+    }
+
+
+def gap_of(api):
+    return api.get("/api/timetable").json()["gap"]
+
+
+def test_gap_picks_lightest_day(api):
+    login(api)
+    named(api, "Free")
+    busy = named(api, "Busy")
+    for weekday in (0, 1, 2, 4, 5, 6):
+        add_slot(api, busy, weekday=weekday, start_time="10:00", end_time="11:00", kind="tuition")
+    add_slot(api, busy, weekday=3, start_time="10:00", end_time="10:30")
+    gap = gap_of(api)
+    assert gap["weekday"] == 3
+    assert (gap["start_time"], gap["end_time"]) == ("10:30", "11:00")
+
+
+def test_gap_tie_goes_to_lowest_weekday(api):
+    login(api)
+    named(api, "Free")
+    busy = named(api, "Busy")
+    add_slot(api, busy, weekday=2, start_time="10:00", end_time="11:00")
+    add_slot(api, busy, weekday=1, start_time="10:00", end_time="11:00")
+    for weekday in (0, 3, 4, 5, 6):
+        add_slot(api, busy, weekday=weekday, start_time="10:00", end_time="12:00")
+    gap = gap_of(api)
+    assert gap["weekday"] == 1
+
+
+def test_gap_starts_after_last_slot_including_break(api):
+    login(api)
+    named(api, "Free")
+    busy = named(api, "Busy")
+    add_slot(api, busy, weekday=0, start_time="10:00", end_time="12:00")
+    add_slot(api, kind="break", title="Dinner", weekday=0, start_time="12:00", end_time="18:00")
+    for weekday in range(1, 7):
+        add_slot(api, busy, weekday=weekday, start_time="08:00", end_time="14:00")
+    gap = gap_of(api)
+    assert gap["weekday"] == 0
+    assert (gap["start_time"], gap["end_time"]) == ("18:00", "18:30")
+
+
+def test_gap_skips_day_ending_after_2325(api):
+    login(api)
+    named(api, "Free")
+    busy = named(api, "Busy")
+    add_slot(api, busy, weekday=0, start_time="23:00", end_time="23:30")
+    add_slot(api, busy, weekday=1, start_time="22:00", end_time="23:25")
+    for weekday in range(2, 7):
+        add_slot(api, busy, weekday=weekday, start_time="08:00", end_time="14:00")
+    gap = gap_of(api)
+    assert gap["weekday"] == 1
+    assert (gap["start_time"], gap["end_time"]) == ("23:25", "23:55")
+
+
+def test_gap_null_when_no_day_qualifies(api):
+    login(api)
+    named(api, "Free")
+    busy = named(api, "Busy")
+    for weekday in range(7):
+        add_slot(api, busy, weekday=weekday, start_time="22:00", end_time="23:30")
+    data = api.get("/api/timetable").json()
+    assert data["gap"] is None
+    assert len(data["unslotted"]) == 1
+
+
+def test_gap_null_when_all_slotted(api):
+    login(api)
+    add_slot(api, named(api, "A"))
+    data = api.get("/api/timetable").json()
+    assert data["unslotted"] == []
+    assert data["gap"] is None
+
+
+def test_unslotted_ignores_other_student(db):
+    a, b = make_client(db), make_client(db)
+    login(a, "a")
+    login(b, "b")
+    named(a, "Mine")
+    assert b.get("/api/timetable").json()["unslotted"] == []
+    assert b.get("/api/timetable").json()["gap"] is None
+    add_slot(b, named(b, "Theirs"))
+    assert [s["name"] for s in a.get("/api/timetable").json()["unslotted"]] == ["Mine"]

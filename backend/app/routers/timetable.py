@@ -9,7 +9,8 @@ from app.db import get_db
 from app.errors import ApiError
 from app.models import Subject, TimetableSlot, User
 from app.ownership import get_owned
-from app.schemas import SlotCreate, SlotOut, SlotUpdate, TimetableOut
+from app.schemas import GapOut, SlotCreate, SlotOut, SlotUpdate, TimetableOut, UnslottedSubject
+from app.services.timetable import hhmm, pick_gap
 
 router = APIRouter()
 
@@ -116,7 +117,31 @@ def get_timetable(user: User = Depends(current_user), db: Session = Depends(get_
         .where(TimetableSlot.user_id == user.id)
         .order_by(TimetableSlot.weekday, TimetableSlot.start_time, TimetableSlot.id)
     ).all()
-    return TimetableOut(slots=[slot_out(slot, name) for slot, name in rows], unslotted=[], gap=None)
+    slotted = select(TimetableSlot.subject_id).where(
+        TimetableSlot.user_id == user.id, TimetableSlot.subject_id.is_not(None)
+    )
+    subjects = db.scalars(
+        select(Subject)
+        .where(Subject.user_id == user.id, Subject.id.not_in(slotted))
+        .order_by(Subject.position, Subject.id)
+    ).all()
+    gap = None
+    if subjects:
+        found = pick_gap([(slot.weekday, slot.kind, slot.start_time, slot.end_time) for slot, _ in rows])
+        if found:
+            weekday, start, end = found
+            gap = GapOut(
+                subject_id=subjects[0].id,
+                subject_name=subjects[0].name,
+                weekday=weekday,
+                start_time=hhmm(start),
+                end_time=hhmm(end),
+            )
+    return TimetableOut(
+        slots=[slot_out(slot, name) for slot, name in rows],
+        unslotted=[UnslottedSubject(id=s.id, name=s.name) for s in subjects],
+        gap=gap,
+    )
 
 
 @router.post("/timetable", status_code=201)
