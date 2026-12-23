@@ -14,7 +14,7 @@ describe('RequireAuth', () => {
   it('sends a user who has not set up to setup', async () => {
     stubApi({ '/api/me': () => jsonResponse({ ...sampleMe, setup_done: false }) })
     renderApp('/')
-    expect(await screen.findByRole('heading', { name: 'Set up' })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Save and start' })).toBeInTheDocument()
   })
 
   it('sends a set up user away from setup', async () => {
