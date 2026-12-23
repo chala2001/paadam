@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTimetable, type Slot, type SlotKind } from '../api/timetable'
+import SlotSheet from '../components/SlotSheet'
 import { focusClass, primaryButton } from '../components/styles'
 import { text } from '../text'
 import { colomboWeekday, formatTime } from '../time'
@@ -11,16 +12,14 @@ const looks: Record<SlotKind, string> = {
   break: 'border border-line bg-white text-text',
 }
 
-type Props = { onAdd?: () => void; onSelect?: (slot: Slot) => void }
-
-function SlotRow({ slot, onSelect }: { slot: Slot; onSelect?: (slot: Slot) => void }) {
+function SlotRow({ slot, onSelect }: { slot: Slot; onSelect: (slot: Slot) => void }) {
   const name = slot.kind === 'break' ? slot.title : (slot.subject_name ?? '')
   return (
     <li className="flex items-start gap-3">
       <span className="w-16 shrink-0 pt-3 text-sm text-muted">{formatTime(slot.start_time)}</span>
       <button
         type="button"
-        onClick={() => onSelect?.(slot)}
+        onClick={() => onSelect(slot)}
         className={`min-h-11 min-w-0 flex-1 rounded-2xl px-4 py-3 text-left ${looks[slot.kind]} ${focusClass}`}
       >
         <span className="flex items-start justify-between gap-3">
@@ -33,9 +32,12 @@ function SlotRow({ slot, onSelect }: { slot: Slot; onSelect?: (slot: Slot) => vo
   )
 }
 
-export default function Timetable({ onAdd, onSelect }: Props) {
+export default function Timetable() {
   const timetable = useTimetable()
   const [day, setDay] = useState(() => colomboWeekday())
+  const [sheet, setSheet] = useState<{ slot?: Slot } | null>(null)
+  const onAdd = () => setSheet({})
+  const onSelect = (slot: Slot) => setSheet({ slot })
   const slots = timetable.data?.slots.filter((slot) => slot.weekday === day)
 
   return (
@@ -89,6 +91,7 @@ export default function Timetable({ onAdd, onSelect }: Props) {
           </ul>
         )}
       </section>
+      {sheet && <SlotSheet slot={sheet.slot} defaultWeekday={day} onClose={() => setSheet(null)} />}
     </div>
   )
 }
