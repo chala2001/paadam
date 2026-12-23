@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { Progress as ProgressData, SubjectMarks } from '../api/progress'
 import { errorResponse, jsonResponse, stubApi } from '../testUtils'
@@ -38,13 +38,22 @@ const data: ProgressData = {
   study_more: null,
 }
 
-function renderPage(onAdd = vi.fn(), onSelectMark = vi.fn()) {
+function renderPage() {
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <Progress onAdd={onAdd} onSelectMark={onSelectMark} />
+      <Progress />
     </QueryClientProvider>,
   )
-  return { onAdd, onSelectMark }
+}
+
+const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Colombo' }).format(new Date())
+
+function calls(fetchMock: ReturnType<typeof stubApi>, method: string) {
+  return fetchMock.mock.calls.filter(([, init]) => init?.method === method)
+}
+
+function fill(label: string, value: string) {
+  fireEvent.change(screen.getByLabelText(label), { target: { value } })
 }
 
 describe('Progress page', () => {
@@ -69,13 +78,6 @@ describe('Progress page', () => {
     ])
   })
 
-  it('calls the select handler when a row is tapped', async () => {
-    stubApi({ '/api/progress': () => jsonResponse(data) })
-    const { onSelectMark } = renderPage()
-    fireEvent.click(await screen.findByRole('button', { name: 'Term 2, 12 Aug 2026, 61' }))
-    expect(onSelectMark).toHaveBeenCalledWith(subjects[0].marks[1])
-  })
-
   it('shows one mark big with a message and no chart', async () => {
     stubApi({ '/api/progress': () => jsonResponse(data) })
     renderPage()
@@ -86,14 +88,117 @@ describe('Progress page', () => {
     expect(screen.getAllByText('48').length).toBeGreaterThan(0)
   })
 
-  it('shows the empty message and adds marks for that subject', async () => {
+  it('shows the empty message and opens add with that subject', async () => {
     stubApi({ '/api/progress': () => jsonResponse(data) })
-    const { onAdd } = renderPage()
+    renderPage()
     fireEvent.click(await screen.findByRole('tab', { name: 'English' }))
     expect(screen.getByText('Add your last term marks to see your graph.')).toBeInTheDocument()
-    const panel = screen.getByRole('tabpanel')
-    fireEvent.click(within(panel).getByRole('button', { name: 'Add marks' }))
-    expect(onAdd).toHaveBeenCalledWith(3)
+    fireEvent.click(within(screen.getByRole('tabpanel')).getByRole('button', { name: 'Add marks' }))
+    expect(screen.getByRole('dialog', { name: 'Add marks' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Subject')).toHaveValue('3')
+  })
+
+  it('header add uses the selected tab', async () => {
+    stubApi({ '/api/progress': () => jsonResponse(data) })
+    renderPage()
+    fireEvent.click(await screen.findByRole('tab', { name: 'Science' }))
+    fireEvent.click(screen.getAllByRole('button', { name: 'Add marks' })[0])
+    expect(screen.getByLabelText('Subject')).toHaveValue('2')
+  })
+
+  it('tells a student with no subjects to add one first', async () => {
+    stubApi({ '/api/progress': () => jsonResponse({ ...data, subjects: [] }) })
+    renderPage()
+    await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument())
+    fireEvent.click(screen.getByRole('button', { name: 'Add marks' }))
+    expect(screen.getByText('Add a subject first, then you can add marks.')).toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('adds a mark with today as the default date', async () => {
+    const fetchMock = stubApi({ '/api/progress': () => jsonResponse(data), '/api/marks': () => jsonResponse({}, 201) })
+    renderPage()
+    await screen.findByRole('tab', { name: 'Maths' })
+    fireEvent.click(screen.getAllByRole('button', { name: 'Add marks' })[0])
+    fill('Subject', '2')
+    fill('Exam name', '  Term 2 ')
+    fill('Mark (0 to 100)', '64')
+    expect(screen.getByLabelText('Date')).toHaveValue(today)
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    const [post] = calls(fetchMock, 'POST')
+    expect(post[0]).toBe('/api/marks')
+    expect(JSON.parse(post[1]!.body as string)).toEqual({ subject_id: 2, exam_name: 'Term 2', taken_on: today, mark: 64 })
+  })
+
+  it('blocks bad values', async () => {
+    const fetchMock = stubApi({ '/api/progress': () => jsonResponse(data) })
+    renderPage()
+    await screen.findByRole('tab', { name: 'Maths' })
+    fireEvent.click(screen.getAllByRole('button', { name: 'Add marks' })[0])
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    expect(await screen.findByText('Type the exam name.')).toBeInTheDocument()
+    expect(screen.getByText('Use a whole number from 0 to 100.')).toBeInTheDocument()
+    fill('Exam name', 'Term 4')
+    for (const value of ['101', '-1', '12.5']) {
+      fill('Mark (0 to 100)', value)
+      fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+      expect(await screen.findByText('Use a whole number from 0 to 100.')).toBeInTheDocument()
+    }
+    fill('Mark (0 to 100)', '50')
+    fill('Date', '2999-01-01')
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    expect(await screen.findByText('The date cannot be in the future.')).toBeInTheDocument()
+    expect(calls(fetchMock, 'POST')).toHaveLength(0)
+  })
+
+  it('opens a tapped row prefilled and saves with PATCH', async () => {
+    const fetchMock = stubApi({ '/api/progress': () => jsonResponse(data), '/api/marks/2': () => jsonResponse({}) })
+    renderPage()
+    fireEvent.click(await screen.findByRole('button', { name: 'Term 2, 12 Aug 2026, 61' }))
+    expect(screen.getByRole('dialog', { name: 'Edit marks' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Exam name')).toHaveValue('Term 2')
+    expect(screen.getByLabelText('Date')).toHaveValue('2026-08-12')
+    expect(screen.getByLabelText('Mark (0 to 100)')).toHaveValue('61')
+    fill('Mark (0 to 100)', '66')
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    const [patch] = calls(fetchMock, 'PATCH')
+    expect(patch[0]).toBe('/api/marks/2')
+    expect(JSON.parse(patch[1]!.body as string)).toEqual({ subject_id: 1, exam_name: 'Term 2', taken_on: '2026-08-12', mark: 66 })
+  })
+
+  it('asks before deleting', async () => {
+    const fetchMock = stubApi({
+      '/api/progress': () => jsonResponse(data),
+      '/api/marks/2': () => new Response(null, { status: 204 }),
+    })
+    renderPage()
+    fireEvent.click(await screen.findByRole('button', { name: 'Term 2, 12 Aug 2026, 61' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    expect(screen.getByText('Delete Term 2 mark?')).toBeInTheDocument()
+    expect(calls(fetchMock, 'DELETE')).toHaveLength(0)
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    await waitFor(() => expect(calls(fetchMock, 'DELETE')).toHaveLength(1))
+    expect(calls(fetchMock, 'DELETE')[0][0]).toBe('/api/marks/2')
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  })
+
+  it('shows a server error and keeps the sheet open', async () => {
+    stubApi({
+      '/api/progress': () => jsonResponse(data),
+      '/api/marks': () => errorResponse(422, 'INVALID', 'The date cannot be in the future.'),
+    })
+    renderPage()
+    await screen.findByRole('tab', { name: 'Maths' })
+    fireEvent.click(screen.getAllByRole('button', { name: 'Add marks' })[0])
+    fill('Exam name', 'Term 4')
+    fill('Mark (0 to 100)', '70')
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('The date cannot be in the future.')
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    expect(screen.getByLabelText('Exam name')).toHaveValue('Term 4')
+    expect(screen.getByLabelText('Mark (0 to 100)')).toHaveValue('70')
   })
 
   it('shows a loading state', () => {

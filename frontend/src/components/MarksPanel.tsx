@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { CartesianGrid, LabelList, Line, LineChart, ReferenceLine, ResponsiveContainer, XAxis, YAxis } from 'recharts'
 import type { Mark, SubjectMarks } from '../api/progress'
 import { Tabs, TabPanel } from './Tabs'
@@ -8,6 +7,8 @@ import { formatDate } from '../time'
 
 type Props = {
   subjects: SubjectMarks[]
+  selected: number | null
+  onSelect: (subjectId: number) => void
   onAdd: (subjectId?: number) => void
   onSelectMark: (mark: Mark) => void
 }
@@ -64,8 +65,7 @@ function MarkList({ subject, onSelectMark }: { subject: SubjectMarks; onSelectMa
   )
 }
 
-export default function MarksPanel({ subjects, onAdd, onSelectMark }: Props) {
-  const [selected, setSelected] = useState<number | null>(null)
+export default function MarksPanel({ subjects, selected, onSelect, onAdd, onSelectMark }: Props) {
   const subject = subjects.find((entry) => entry.id === selected) ?? subjects[0]
 
   return (
@@ -80,7 +80,7 @@ export default function MarksPanel({ subjects, onAdd, onSelectMark }: Props) {
             name={NAME}
             tabs={subjects.map((entry) => ({ id: String(entry.id), label: entry.name }))}
             active={String(subject.id)}
-            onChange={(id) => setSelected(Number(id))}
+            onChange={(id) => onSelect(Number(id))}
           />
           <TabPanel name={NAME} id={String(subject.id)}>
             {subject.marks.length === 0 && (
