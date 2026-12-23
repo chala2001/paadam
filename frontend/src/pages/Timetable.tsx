@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTimetable, type Slot } from '../api/timetable'
 import SlotSheet from '../components/SlotSheet'
+import type { SlotInitial } from '../components/SlotForm'
 import { slotLooks } from '../components/slotLooks'
 import WeekView from '../components/WeekView'
 import { focusClass, primaryButton } from '../components/styles'
@@ -30,7 +31,8 @@ function SlotRow({ slot, onSelect }: { slot: Slot; onSelect: (slot: Slot) => voi
 export default function Timetable() {
   const timetable = useTimetable()
   const [day, setDay] = useState(() => colomboWeekday())
-  const [sheet, setSheet] = useState<{ slot?: Slot } | null>(null)
+  const [sheet, setSheet] = useState<{ slot?: Slot; initial?: SlotInitial } | null>(null)
+  const gap = timetable.data?.gap
   const onAdd = () => setSheet({})
   const onSelect = (slot: Slot) => setSheet({ slot })
   const today = colomboWeekday()
@@ -92,7 +94,35 @@ export default function Timetable() {
         )}
       </section>
       <WeekView slots={timetable.data?.slots ?? []} today={today} onSelect={onSelect} />
-      {sheet && <SlotSheet slot={sheet.slot} defaultWeekday={day} onClose={() => setSheet(null)} />}
+      {gap && (
+        <section
+          aria-label={text.timetable.gapLabel}
+          className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-white p-4"
+        >
+          <p className="min-w-0 break-words text-text">
+            <span className="font-semibold text-ink">{text.timetable.gapNoSlot(gap.subject_name)}</span>{' '}
+            {text.timetable.gapOffer(text.timetable.dayNames[gap.weekday])}
+          </p>
+          <button
+            type="button"
+            onClick={() =>
+              setSheet({
+                initial: {
+                  subject_id: gap.subject_id,
+                  weekday: gap.weekday,
+                  start_time: gap.start_time,
+                  end_time: gap.end_time,
+                  kind: 'self_study',
+                },
+              })
+            }
+            className={`min-h-11 shrink-0 rounded-[14px] bg-marigold px-4 font-semibold text-ink ${focusClass}`}
+          >
+            {text.timetable.gapAdd}
+          </button>
+        </section>
+      )}
+      {sheet && <SlotSheet slot={sheet.slot} initial={sheet.initial} defaultWeekday={day} onClose={() => setSheet(null)} />}
     </div>
   )
 }

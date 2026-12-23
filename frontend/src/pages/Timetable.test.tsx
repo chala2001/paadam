@@ -41,12 +41,17 @@ const subjects = [
   { id: 2, name: 'English' },
 ]
 
-function stubTimetable(onWrite?: () => Response) {
+const gapData: TimetableData = {
+  ...data,
+  gap: { subject_id: 2, subject_name: 'English', weekday: 5, start_time: '16:00', end_time: '16:30' },
+}
+
+function stubTimetable(onWrite?: () => Response, body: TimetableData = data) {
   const fetchMock = stubApi({})
   fetchMock.mockImplementation((input, init) => {
     const method = init?.method ?? 'GET'
     if (method !== 'GET') return Promise.resolve(onWrite ? onWrite() : method === 'DELETE' ? new Response(null, { status: 204 }) : jsonResponse(data.slots[0]))
-    return Promise.resolve(jsonResponse(String(input) === '/api/subjects' ? subjects : data))
+    return Promise.resolve(jsonResponse(String(input) === '/api/subjects' ? subjects : body))
   })
   return fetchMock
 }
@@ -249,6 +254,46 @@ describe('Timetable', () => {
     expect(week.getByText('Tea and rest')).toBeInTheDocument()
     const legend = within(week.getByRole('list', { name: 'Slot colours' }))
     for (const kind of ['Self study', 'Tuition', 'Past paper', 'Break']) expect(legend.getByText(kind)).toBeInTheDocument()
+  })
+
+  it('shows the gap panel once with the suggestion', async () => {
+    stubTimetable(undefined, gapData)
+    renderTimetable()
+    const panel = within(await screen.findByRole('region', { name: 'Suggestion' }))
+    expect(panel.getByText('English has no slot this week.')).toBeInTheDocument()
+    expect(panel.getByText(/Add 30 minutes on Saturday\?/)).toBeInTheDocument()
+    expect(screen.getAllByRole('region', { name: 'Suggestion' })).toHaveLength(1)
+  })
+
+  it('opens the form prefilled from the gap and saves only on Save', async () => {
+    const fetchMock = stubTimetable(undefined, gapData)
+    renderTimetable()
+    fireEvent.click(await screen.findByRole('button', { name: 'Add' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Add slot' })
+    await waitFor(() => expect(within(dialog).getByLabelText('Subject')).toHaveValue('2'))
+    expect(within(dialog).getByLabelText('Day')).toHaveValue('5')
+    expect(within(dialog).getByLabelText('Start')).toHaveValue('16:00')
+    expect(within(dialog).getByLabelText('End')).toHaveValue('16:30')
+    expect(fetchMock.mock.calls.some(([, init]) => init?.method === 'POST')).toBe(false)
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    const post = fetchMock.mock.calls.find(([, init]) => init?.method === 'POST')!
+    expect(JSON.parse(post[1]!.body as string)).toEqual({
+      weekday: 5,
+      start_time: '16:00',
+      end_time: '16:30',
+      kind: 'self_study',
+      subject_id: 2,
+      title: '',
+      note: '',
+    })
+  })
+
+  it('shows no gap panel when there is no gap', async () => {
+    stubTimetable()
+    renderTimetable()
+    await dayView().findByText('Science')
+    expect(screen.queryByRole('region', { name: 'Suggestion' })).not.toBeInTheDocument()
   })
 
   it('opens the edit sheet from a week card', async () => {

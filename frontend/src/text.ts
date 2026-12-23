@@ -138,6 +138,10 @@ export const text = {
     addTitle: 'Add slot',
     editTitle: 'Edit slot',
     confirmDelete: (name: string) => `Delete the slot ${name}?`,
+    gapLabel: 'Suggestion',
+    gapAdd: 'Add',
+    gapNoSlot: (subject: string) => `${subject} has no slot this week.`,
+    gapOffer: (weekday: string) => `Add 30 minutes on ${weekday}?`,
     form: {
       day: 'Day',
       start: 'Start',
