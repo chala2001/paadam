@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { GoogleLogin, GoogleOAuthProvider } from '@react-oauth/google'
-import { Navigate } from 'react-router'
+import { Link, Navigate } from 'react-router'
 import { isNotActive, useConfig, useGoogleSignIn, useMe, useTestLogin } from '../api/auth'
 import { ApiError } from '../api/client'
 import { APP_NAME } from '../config'
@@ -66,6 +66,9 @@ export default function Login() {
           <p role="alert">{google.error instanceof ApiError ? google.error.message : text.login.failed}</p>
         )}
         {login.isError && !notActive && <p role="alert">{text.login.failed}</p>}
+        <Link to="/privacy" className="self-center text-sm text-muted underline">
+          {text.login.privacy}
+        </Link>
       </div>
     </div>
   )
