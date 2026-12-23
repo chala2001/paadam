@@ -1,5 +1,6 @@
 from datetime import date, datetime
 from typing import Literal
+from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -281,6 +282,40 @@ class TodayOut(BaseModel):
     phone_minutes: int
     phone_limit: int
     slots: list[TodaySlot]
+
+
+class SessionCreate(BaseModel):
+    client_id: UUID
+    subject_id: int
+    minutes: int = Field(ge=1, le=600)
+    day: date | None = None
+
+
+class SessionOut(BaseModel):
+    id: int
+    subject_id: int
+    day: date
+    minutes: int
+
+
+class PhoneApp(BaseModel):
+    app: str
+    minutes: int
+
+
+class PhoneDay(BaseModel):
+    day: date
+    limit: int
+    total: int
+    apps: list[PhoneApp]
+
+
+class PhoneSet(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    day: date
+    app: str = Field(min_length=1, max_length=30)
+    minutes: int = Field(ge=0, le=1440)
 
 
 class SlotCheckBody(BaseModel):
