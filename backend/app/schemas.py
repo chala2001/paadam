@@ -346,3 +346,42 @@ class MarkOut(BaseModel):
 
 class SlotCheckBody(BaseModel):
     done: bool
+
+
+class SubjectMarks(BaseModel):
+    id: int
+    name: str
+    target_grade: str
+    target_mark: int
+    marks: list[MarkOut]
+
+
+class HoursSubject(BaseModel):
+    id: int
+    name: str
+    minutes: int
+
+
+class Hours(BaseModel):
+    total_minutes: int
+    goal_minutes: int
+    subjects: list[HoursSubject]
+
+
+class PhoneWeek(BaseModel):
+    this_week: int
+    last_week: int
+
+
+class StudyMore(BaseModel):
+    subject_id: int
+    name: str
+    latest_mark: int
+    week_minutes: int
+
+
+class ProgressOut(BaseModel):
+    subjects: list[SubjectMarks]
+    hours: Hours
+    phone: PhoneWeek
+    study_more: StudyMore | None
