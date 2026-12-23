@@ -51,6 +51,8 @@ function stubTimetable(onWrite?: () => Response) {
   return fetchMock
 }
 
+const dayView = () => within(screen.getByRole('region', { name: 'Day view' }))
+
 function renderTimetable() {
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
@@ -65,43 +67,43 @@ describe('Timetable', () => {
     renderTimetable()
     expect(screen.getByRole('heading', { name: 'My timetable' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Add slot' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Wednesday' })).toHaveAttribute('aria-pressed', 'true')
+    expect(dayView().getByRole('button', { name: 'Wednesday' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByRole('button', { name: 'Monday' })).toHaveAttribute('aria-pressed', 'false')
-    expect(await screen.findByText('Science')).toBeInTheDocument()
-    expect(screen.getByText('3:00 pm')).toBeInTheDocument()
-    expect(screen.getByText('6:30 pm')).toBeInTheDocument()
-    expect(screen.getByText('Acids and bases')).toBeInTheDocument()
-    expect(screen.getByText('Tea and rest')).toBeInTheDocument()
-    expect(screen.getByText('Self study')).toBeInTheDocument()
-    expect(screen.getByText('Break')).toBeInTheDocument()
-    expect(screen.getByText('Past paper')).toBeInTheDocument()
-    expect(screen.getByText('Tuition')).toBeInTheDocument()
-    expect(screen.queryByText('Mathematics')).not.toBeInTheDocument()
+    expect(await dayView().findByText('Science')).toBeInTheDocument()
+    expect(dayView().getByText('3:00 pm')).toBeInTheDocument()
+    expect(dayView().getByText('6:30 pm')).toBeInTheDocument()
+    expect(dayView().getByText('Acids and bases')).toBeInTheDocument()
+    expect(dayView().getByText('Tea and rest')).toBeInTheDocument()
+    expect(dayView().getByText('Self study')).toBeInTheDocument()
+    expect(dayView().getByText('Break')).toBeInTheDocument()
+    expect(dayView().getByText('Past paper')).toBeInTheDocument()
+    expect(dayView().getByText('Tuition')).toBeInTheDocument()
+    expect(dayView().queryByText('Mathematics')).not.toBeInTheDocument()
   })
 
   it('switches day', async () => {
     stubApi({ '/api/timetable': () => jsonResponse(data) })
     renderTimetable()
-    await screen.findByText('Science')
+    await dayView().findByText('Science')
     fireEvent.click(screen.getByRole('button', { name: 'Friday' }))
-    expect(screen.getByText('Mathematics')).toBeInTheDocument()
-    expect(screen.getByText('7:30 am')).toBeInTheDocument()
-    expect(screen.queryByText('Science')).not.toBeInTheDocument()
+    expect(dayView().getByText('Mathematics')).toBeInTheDocument()
+    expect(dayView().getByText('7:30 am')).toBeInTheDocument()
+    expect(dayView().queryByText('Science')).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Friday' })).toHaveAttribute('aria-pressed', 'true')
   })
 
   it('shows a message for an empty day', async () => {
     stubApi({ '/api/timetable': () => jsonResponse(data) })
     renderTimetable()
-    await screen.findByText('Science')
+    await dayView().findByText('Science')
     fireEvent.click(screen.getByRole('button', { name: 'Sunday' }))
-    expect(screen.getByText('No slots on this day.')).toBeInTheDocument()
+    expect(dayView().getByText('No slots on this day.')).toBeInTheDocument()
   })
 
   it('opens the edit sheet prefilled when a slot is tapped', async () => {
     stubTimetable()
     renderTimetable()
-    fireEvent.click(await screen.findByRole('button', { name: /Science/ }))
+    fireEvent.click(await dayView().findByRole('button', { name: /Science/ }))
     const dialog = await screen.findByRole('dialog', { name: 'Edit slot' })
     await within(dialog).findByLabelText('Start')
     expect(within(dialog).getByLabelText('Start')).toHaveValue('15:00')
@@ -113,7 +115,7 @@ describe('Timetable', () => {
   it('adds a slot on the selected day', async () => {
     const fetchMock = stubTimetable()
     renderTimetable()
-    await screen.findByText('Science')
+    await dayView().findByText('Science')
     fireEvent.click(screen.getByRole('button', { name: 'Friday' }))
     fireEvent.click(screen.getByRole('button', { name: 'Add slot' }))
     const dialog = await screen.findByRole('dialog', { name: 'Add slot' })
@@ -175,7 +177,7 @@ describe('Timetable', () => {
   it('sends a PATCH when a slot is edited', async () => {
     const fetchMock = stubTimetable()
     renderTimetable()
-    fireEvent.click(await screen.findByRole('button', { name: /Science/ }))
+    fireEvent.click(await dayView().findByRole('button', { name: /Science/ }))
     const dialog = await screen.findByRole('dialog')
     await waitFor(() => expect(within(dialog).getByLabelText('Subject')).toHaveValue('1'))
     fireEvent.change(within(dialog).getByLabelText('End'), { target: { value: '16:30' } })
@@ -189,7 +191,7 @@ describe('Timetable', () => {
   it('deletes a slot after confirming', async () => {
     const fetchMock = stubTimetable()
     renderTimetable()
-    fireEvent.click(await screen.findByRole('button', { name: /Science/ }))
+    fireEvent.click(await dayView().findByRole('button', { name: /Science/ }))
     const dialog = await screen.findByRole('dialog')
     await waitFor(() => expect(within(dialog).getByLabelText('Subject')).toHaveValue('1'))
     fireEvent.click(within(dialog).getByRole('button', { name: 'Delete' }))
@@ -230,6 +232,31 @@ describe('Timetable', () => {
     renderTimetable()
     expect(screen.getByRole('status')).toBeInTheDocument()
     fireEvent.click(await screen.findByRole('button', { name: 'Try again' }))
-    expect(await screen.findByText('Science')).toBeInTheDocument()
+    expect(await dayView().findByText('Science')).toBeInTheDocument()
+  })
+
+  it('shows the whole week with a legend', async () => {
+    stubApi({ '/api/timetable': () => jsonResponse(data) })
+    renderTimetable()
+    const week = within(screen.getByRole('region', { name: 'Week view' }))
+    await week.findByText('Acids and bases')
+    for (const name of ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']) {
+      expect(week.getByRole('list', { name })).toBeInTheDocument()
+    }
+    expect(within(week.getByRole('list', { name: 'Wednesday' })).getAllByRole('button')).toHaveLength(4)
+    expect(within(week.getByRole('list', { name: 'Friday' })).getByText('7:30 am')).toBeInTheDocument()
+    expect(within(week.getByRole('list', { name: 'Monday' })).queryAllByRole('button')).toHaveLength(0)
+    expect(week.getByText('Tea and rest')).toBeInTheDocument()
+    const legend = within(week.getByRole('list', { name: 'Slot colours' }))
+    for (const kind of ['Self study', 'Tuition', 'Past paper', 'Break']) expect(legend.getByText(kind)).toBeInTheDocument()
+  })
+
+  it('opens the edit sheet from a week card', async () => {
+    stubTimetable()
+    renderTimetable()
+    const week = within(screen.getByRole('region', { name: 'Week view' }))
+    fireEvent.click(await week.findByRole('button', { name: /Mathematics/ }))
+    const dialog = await screen.findByRole('dialog', { name: 'Edit slot' })
+    expect(await within(dialog).findByLabelText('Day')).toHaveValue('4')
   })
 })

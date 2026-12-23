@@ -1,16 +1,11 @@
 import { useState } from 'react'
-import { useTimetable, type Slot, type SlotKind } from '../api/timetable'
+import { useTimetable, type Slot } from '../api/timetable'
 import SlotSheet from '../components/SlotSheet'
+import { slotLooks } from '../components/slotLooks'
+import WeekView from '../components/WeekView'
 import { focusClass, primaryButton } from '../components/styles'
 import { text } from '../text'
 import { colomboWeekday, formatTime } from '../time'
-
-const looks: Record<SlotKind, string> = {
-  self_study: 'bg-sky text-ink',
-  past_paper: 'bg-marigold text-ink',
-  tuition: 'bg-ink text-white',
-  break: 'border border-line bg-white text-text',
-}
 
 function SlotRow({ slot, onSelect }: { slot: Slot; onSelect: (slot: Slot) => void }) {
   const name = slot.kind === 'break' ? slot.title : (slot.subject_name ?? '')
@@ -20,7 +15,7 @@ function SlotRow({ slot, onSelect }: { slot: Slot; onSelect: (slot: Slot) => voi
       <button
         type="button"
         onClick={() => onSelect(slot)}
-        className={`min-h-11 min-w-0 flex-1 rounded-2xl px-4 py-3 text-left ${looks[slot.kind]} ${focusClass}`}
+        className={`min-h-11 min-w-0 flex-1 rounded-2xl px-4 py-3 text-left ${slotLooks[slot.kind]} ${focusClass}`}
       >
         <span className="flex items-start justify-between gap-3">
           <span className="min-w-0 break-words font-semibold">{name}</span>
@@ -38,6 +33,7 @@ export default function Timetable() {
   const [sheet, setSheet] = useState<{ slot?: Slot } | null>(null)
   const onAdd = () => setSheet({})
   const onSelect = (slot: Slot) => setSheet({ slot })
+  const today = colomboWeekday()
   const slots = timetable.data?.slots.filter((slot) => slot.weekday === day)
 
   return (
@@ -48,49 +44,54 @@ export default function Timetable() {
           {text.timetable.add}
         </button>
       </div>
-      <div role="group" aria-label={text.timetable.daysLabel} className="grid grid-cols-7 gap-1">
-        {text.timetable.days.map((name, index) => (
-          <button
-            key={name}
-            type="button"
-            aria-pressed={index === day}
-            aria-label={text.timetable.dayNames[index]}
-            onClick={() => setDay(index)}
-            className={`min-h-11 rounded-xl text-sm font-semibold ${
-              index === day ? 'bg-ink text-white' : 'border border-line bg-white text-ink'
-            } ${focusClass}`}
-          >
-            {name}
-          </button>
-        ))}
-      </div>
-      <section aria-label={text.timetable.heading} className="rounded-2xl border border-line bg-white p-3">
-        {timetable.isPending && (
-          <div role="status" aria-label={text.auth.loading}>
-            <ul aria-hidden="true" className="flex flex-col gap-3">
-              {[0, 1, 2].map((key) => (
-                <li key={key} className="h-16 rounded-2xl bg-pale" />
-              ))}
-            </ul>
-          </div>
-        )}
-        {timetable.isError && (
-          <div role="alert" className="flex flex-col items-start gap-3 p-2">
-            <p>{text.timetable.loadFailed}</p>
-            <button type="button" onClick={() => timetable.refetch()} className={primaryButton}>
-              {text.timetable.retry}
-            </button>
-          </div>
-        )}
-        {slots && slots.length === 0 && <p className="p-2 text-muted">{text.timetable.empty}</p>}
-        {slots && slots.length > 0 && (
-          <ul className="flex flex-col gap-3">
-            {slots.map((slot) => (
-              <SlotRow key={slot.id} slot={slot} onSelect={onSelect} />
+      {timetable.isPending && (
+        <div role="status" aria-label={text.auth.loading}>
+          <ul aria-hidden="true" className="flex flex-col gap-3">
+            {[0, 1, 2].map((key) => (
+              <li key={key} className="h-16 rounded-2xl bg-pale" />
             ))}
           </ul>
+        </div>
+      )}
+      {timetable.isError && (
+        <div role="alert" className="flex flex-col items-start gap-3 p-2">
+          <p>{text.timetable.loadFailed}</p>
+          <button type="button" onClick={() => timetable.refetch()} className={primaryButton}>
+            {text.timetable.retry}
+          </button>
+        </div>
+      )}
+      <section aria-label={text.timetable.dayViewLabel} className="flex flex-col gap-4 lg:hidden">
+        <div role="group" aria-label={text.timetable.daysLabel} className="grid grid-cols-7 gap-1">
+          {text.timetable.days.map((name, index) => (
+            <button
+              key={name}
+              type="button"
+              aria-pressed={index === day}
+              aria-label={text.timetable.dayNames[index]}
+              onClick={() => setDay(index)}
+              className={`min-h-11 rounded-xl text-sm font-semibold ${
+                index === day ? 'bg-ink text-white' : 'border border-line bg-white text-ink'
+              } ${focusClass}`}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
+        {slots && (
+          <div className="rounded-2xl border border-line bg-white p-3">
+            {slots.length === 0 && <p className="p-2 text-muted">{text.timetable.empty}</p>}
+            {slots.length > 0 && (
+              <ul className="flex flex-col gap-3">
+                {slots.map((slot) => (
+                  <SlotRow key={slot.id} slot={slot} onSelect={onSelect} />
+                ))}
+              </ul>
+            )}
+          </div>
         )}
       </section>
+      <WeekView slots={timetable.data?.slots ?? []} today={today} onSelect={onSelect} />
       {sheet && <SlotSheet slot={sheet.slot} defaultWeekday={day} onClose={() => setSheet(null)} />}
     </div>
   )
