@@ -77,6 +77,8 @@ describe('Timetable', () => {
     expect(await dayView().findByText('Science')).toBeInTheDocument()
     expect(dayView().getByText('3:00 pm')).toBeInTheDocument()
     expect(dayView().getByText('6:30 pm')).toBeInTheDocument()
+    expect(dayView().getByText('3:00 pm to 4:00 pm')).toBeInTheDocument()
+    expect(dayView().getByText('4:00 pm to 4:30 pm')).toBeInTheDocument()
     expect(dayView().getByText('Acids and bases')).toBeInTheDocument()
     expect(dayView().getByText('Tea and rest')).toBeInTheDocument()
     expect(dayView().getByText('Self study')).toBeInTheDocument()
@@ -249,7 +251,7 @@ describe('Timetable', () => {
       expect(week.getByRole('list', { name })).toBeInTheDocument()
     }
     expect(within(week.getByRole('list', { name: 'Wednesday' })).getAllByRole('button')).toHaveLength(4)
-    expect(within(week.getByRole('list', { name: 'Friday' })).getByText('7:30 am')).toBeInTheDocument()
+    expect(within(week.getByRole('list', { name: 'Friday' })).getByText('7:30 am to 8:30 am')).toBeInTheDocument()
     expect(within(week.getByRole('list', { name: 'Monday' })).queryAllByRole('button')).toHaveLength(0)
     expect(week.getByText('Tea and rest')).toBeInTheDocument()
     const legend = within(week.getByRole('list', { name: 'Slot colours' }))

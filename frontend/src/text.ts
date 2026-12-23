@@ -129,6 +129,7 @@ export const text = {
     days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
     dayNames: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
     kinds: { self_study: 'Self study', tuition: 'Tuition', past_paper: 'Past paper', break: 'Break' },
+    timeRange: (start: string, end: string) => `${start} to ${end}`,
     dayViewLabel: 'Day view',
     weekLabel: 'Week view',
     legendLabel: 'Slot colours',

@@ -22,6 +22,9 @@ function SlotRow({ slot, onSelect }: { slot: Slot; onSelect: (slot: Slot) => voi
           <span className="min-w-0 break-words font-semibold">{name}</span>
           <span className="shrink-0 text-xs font-semibold">{text.timetable.kinds[slot.kind]}</span>
         </span>
+        <span className="mt-1 block text-sm">
+          {text.timetable.timeRange(formatTime(slot.start_time), formatTime(slot.end_time))}
+        </span>
         {slot.note && <span className="mt-1 block break-words text-sm">{slot.note}</span>}
       </button>
     </li>

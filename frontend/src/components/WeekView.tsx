@@ -32,7 +32,7 @@ export default function WeekView({ slots, today, onSelect }: Props) {
                         onClick={() => onSelect(slot)}
                         className={`flex w-full min-w-0 flex-col gap-0.5 rounded-xl p-3 text-left text-xs ${slotLooks[slot.kind]} ${focusClass}`}
                       >
-                        <span>{formatTime(slot.start_time)}</span>
+                        <span>{text.timetable.timeRange(formatTime(slot.start_time), formatTime(slot.end_time))}</span>
                         <span className="break-words text-sm font-semibold">
                           {slot.kind === 'break' ? slot.title : (slot.subject_name ?? '')}
                         </span>
