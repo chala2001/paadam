@@ -318,5 +318,31 @@ class PhoneSet(BaseModel):
     minutes: int = Field(ge=0, le=1440)
 
 
+class MarkCreate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    subject_id: int
+    exam_name: str = Field(min_length=1, max_length=60)
+    taken_on: date
+    mark: int = Field(ge=0, le=100)
+
+
+class MarkUpdate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    subject_id: int | None = None
+    exam_name: str | None = Field(default=None, min_length=1, max_length=60)
+    taken_on: date | None = None
+    mark: int | None = Field(default=None, ge=0, le=100)
+
+
+class MarkOut(BaseModel):
+    id: int
+    subject_id: int
+    exam_name: str
+    taken_on: date
+    mark: int
+
+
 class SlotCheckBody(BaseModel):
     done: bool
