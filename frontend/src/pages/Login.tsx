@@ -1,6 +1,48 @@
-import PlaceholderPage from '../components/PlaceholderPage'
+import { Navigate } from 'react-router'
+import { isNotActive, useConfig, useMe, useTestLogin } from '../api/auth'
+import { APP_NAME } from '../config'
 import { text } from '../text'
 
+const buttonClass =
+  'h-[52px] w-full rounded-[14px] bg-ink px-4 font-semibold text-white focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-blue disabled:opacity-60'
+
 export default function Login() {
-  return <PlaceholderPage title={text.pages.login.title} line={text.pages.login.line} />
+  const me = useMe()
+  const config = useConfig()
+  const login = useTestLogin()
+
+  if (me.data) return <Navigate to={me.data.setup_done ? '/' : '/setup'} replace />
+
+  const notActive = isNotActive(login.error) || isNotActive(me.error)
+
+  return (
+    <div className="mx-auto w-full max-w-[420px] overflow-hidden rounded-3xl border border-line bg-white">
+      <header className="bg-marigold px-5 pt-5 pb-6">
+        <p className="text-sm font-semibold text-ink">{APP_NAME}</p>
+        <h1 className="mt-6 text-4xl leading-tight font-bold text-ink">{text.login.heading}</h1>
+      </header>
+      <div className="flex flex-col gap-3 p-5">
+        {config.isPending && <p className="text-muted">{text.auth.loading}</p>}
+        {config.isError && <p role="alert">{text.health.error}</p>}
+        {config.data?.test_login && (
+          <>
+            <button type="button" className={buttonClass} disabled={login.isPending} onClick={() => login.mutate('a')}>
+              {text.login.testA}
+            </button>
+            <button type="button" className={buttonClass} disabled={login.isPending} onClick={() => login.mutate('b')}>
+              {text.login.testB}
+            </button>
+          </>
+        )}
+        {config.data && !config.data.test_login && <p className="text-muted">{text.login.googleSoon}</p>}
+        {notActive && (
+          <div role="alert" className="rounded-xl bg-pale p-3 text-ink">
+            <p className="font-semibold">{text.login.notActive}</p>
+            {config.data && <p>{config.data.contact_text}</p>}
+          </div>
+        )}
+        {login.isError && !notActive && <p role="alert">{text.login.failed}</p>}
+      </div>
+    </div>
+  )
 }

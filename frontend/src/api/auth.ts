@@ -1,0 +1,59 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { ApiError, apiGet, apiSend } from './client'
+
+export type Me = {
+  id: number
+  name: string
+  email: string
+  grade: number | null
+  exam_date: string | null
+  my_words: string
+  daily_study_minutes: number
+  daily_phone_minutes: number
+  setup_done: boolean
+  access_ends_on: string | null
+}
+
+export type AppConfig = {
+  contact_text: string
+  test_login: boolean
+}
+
+export function useConfig() {
+  return useQuery({
+    queryKey: ['config'],
+    queryFn: () => apiGet<AppConfig>('/api/config'),
+    retry: false,
+  })
+}
+
+async function fetchMe(): Promise<Me | null> {
+  try {
+    return await apiGet<Me>('/api/me')
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401) return null
+    throw error
+  }
+}
+
+export const isNotActive = (error: unknown) => error instanceof ApiError && error.code === 'NOT_ACTIVE'
+
+export function useMe() {
+  return useQuery({ queryKey: ['me'], queryFn: fetchMe, retry: false })
+}
+
+export function useTestLogin() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (student: 'a' | 'b') => apiSend<Me>('POST', '/api/auth/test-login', { student }),
+    onSuccess: (me) => queryClient.setQueryData(['me'], me),
+  })
+}
+
+export function useLogout() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: () => apiSend<void>('POST', '/api/auth/logout'),
+    onSuccess: () => queryClient.setQueryData(['me'], null),
+  })
+}

@@ -1,21 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, render, screen } from '@testing-library/react'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { MemoryRouter } from 'react-router'
-import App from './App'
+import { act, screen } from '@testing-library/react'
+import { errorResponse, jsonResponse, renderApp, sampleConfig, sampleMe, stubApi } from './testUtils'
 
-function renderAt(path: string) {
-  render(
-    <QueryClientProvider client={new QueryClient()}>
-      <MemoryRouter initialEntries={[path]}>
-        <App />
-      </MemoryRouter>
-    </QueryClientProvider>,
-  )
-}
+const renderAt = renderApp
 
 beforeEach(() => {
-  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify({ status: 'ok' }), { status: 200 })))
+  stubApi({ '/api/me': () => jsonResponse(sampleMe), '/api/config': () => jsonResponse(sampleConfig) })
 })
 
 afterEach(() => {
@@ -24,8 +14,9 @@ afterEach(() => {
 })
 
 describe('App routes', () => {
-  it('renders five menu links and marks the active one', () => {
+  it('renders five menu links and marks the active one', async () => {
     renderAt('/timetable')
+    await screen.findAllByRole('navigation', { name: 'Main menu' })
     const menus = screen.getAllByRole('navigation', { name: 'Main menu' })
     const links = menus[0].querySelectorAll('a')
     expect(links).toHaveLength(5)
@@ -33,16 +24,17 @@ describe('App routes', () => {
     expect(screen.getAllByRole('link', { name: 'Today' })[0]).not.toHaveAttribute('aria-current')
   })
 
-  it('shows not found for an unknown path', () => {
+  it('shows not found for an unknown path', async () => {
     renderAt('/nope')
-    expect(screen.getByRole('heading', { name: 'Page not found' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Page not found' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Go to Today' })).toHaveAttribute('href', '/')
   })
 
-  it('has no menu on the login page', () => {
+  it('has no menu on the login page', async () => {
+    stubApi({ '/api/me': () => errorResponse(401, 'NOT_LOGGED_IN'), '/api/config': () => jsonResponse(sampleConfig) })
     renderAt('/login')
+    expect(await screen.findByRole('heading', { name: 'Know what to study next' })).toBeInTheDocument()
     expect(screen.queryByRole('navigation')).not.toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Log in' })).toBeInTheDocument()
   })
 
   it('shows the waking up message only after 3 seconds', async () => {

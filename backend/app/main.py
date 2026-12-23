@@ -1,7 +1,9 @@
 from fastapi import FastAPI
 
 from app.config import Settings, settings as default_settings
-from app.routers import health
+from app.errors import add_error_handlers
+from app.middleware import add_request_guards
+from app.routers import auth, config, health, me, presets, setup
 
 
 def create_app(settings: Settings = default_settings) -> FastAPI:
@@ -11,7 +13,11 @@ def create_app(settings: Settings = default_settings) -> FastAPI:
         redoc_url=None if production else "/redoc",
         openapi_url=None if production else "/openapi.json",
     )
-    app.include_router(health.router, prefix="/api")
+    app.state.settings = settings
+    add_error_handlers(app)
+    add_request_guards(app)
+    for module in (health, config, auth, me, presets, setup):
+        app.include_router(module.router, prefix="/api")
     return app
 
 

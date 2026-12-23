@@ -1,5 +1,6 @@
 import { Route, Routes } from 'react-router'
 import AppLayout from './components/AppLayout'
+import RequireAuth from './components/RequireAuth'
 import PlainLayout from './components/PlainLayout'
 import Focus from './pages/Focus'
 import Login from './pages/Login'
@@ -17,17 +18,21 @@ export default function App() {
     <Routes>
       <Route element={<PlainLayout />}>
         <Route path="/login" element={<Login />} />
-        <Route path="/setup" element={<Setup />} />
       </Route>
-      <Route element={<AppLayout />}>
-        <Route path="/" element={<Today />} />
-        <Route path="/focus" element={<Focus />} />
-        <Route path="/timetable" element={<Timetable />} />
-        <Route path="/subjects" element={<Subjects />} />
-        <Route path="/subjects/:id" element={<SubjectDetail />} />
-        <Route path="/progress" element={<Progress />} />
-        <Route path="/settings" element={<Settings />} />
-        <Route path="*" element={<NotFound />} />
+      <Route element={<RequireAuth />}>
+        <Route element={<PlainLayout />}>
+          <Route path="/setup" element={<Setup />} />
+        </Route>
+        <Route element={<AppLayout />}>
+          <Route path="/" element={<Today />} />
+          <Route path="/focus" element={<Focus />} />
+          <Route path="/timetable" element={<Timetable />} />
+          <Route path="/subjects" element={<Subjects />} />
+          <Route path="/subjects/:id" element={<SubjectDetail />} />
+          <Route path="/progress" element={<Progress />} />
+          <Route path="/settings" element={<Settings />} />
+          <Route path="*" element={<NotFound />} />
+        </Route>
       </Route>
     </Routes>
   )
