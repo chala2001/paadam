@@ -1,0 +1,172 @@
+{
+  "ol": [
+    {
+      "name": "Buddhism",
+      "tips_key": "memory",
+      "units": []
+    },
+    {
+      "name": "Sinhala",
+      "tips_key": "language",
+      "units": []
+    },
+    {
+      "name": "English",
+      "tips_key": "language",
+      "units": []
+    },
+    {
+      "name": "Mathematics",
+      "tips_key": "maths",
+      "units": []
+    },
+    {
+      "name": "Science",
+      "tips_key": "science",
+      "units": []
+    },
+    {
+      "name": "History",
+      "tips_key": "memory",
+      "units": []
+    }
+  ],
+  "ol_options": [
+    {
+      "name": "Commerce",
+      "tips_key": "memory"
+    },
+    {
+      "name": "Geography",
+      "tips_key": "memory"
+    },
+    {
+      "name": "Art",
+      "tips_key": "general"
+    },
+    {
+      "name": "Music",
+      "tips_key": "general"
+    },
+    {
+      "name": "Dancing",
+      "tips_key": "general"
+    },
+    {
+      "name": "English Literature",
+      "tips_key": "language"
+    },
+    {
+      "name": "ICT",
+      "tips_key": "science"
+    },
+    {
+      "name": "Health",
+      "tips_key": "memory"
+    },
+    {
+      "name": "Tamil",
+      "tips_key": "language"
+    },
+    {
+      "name": "Catholicism",
+      "tips_key": "memory"
+    },
+    {
+      "name": "Christianity",
+      "tips_key": "memory"
+    },
+    {
+      "name": "Islam",
+      "tips_key": "memory"
+    },
+    {
+      "name": "Hinduism",
+      "tips_key": "memory"
+    }
+  ],
+  "al_groups": [
+    {
+      "name": "Physical science",
+      "subjects": [
+        {
+          "name": "Combined Maths",
+          "tips_key": "maths"
+        },
+        {
+          "name": "Physics",
+          "tips_key": "science"
+        },
+        {
+          "name": "Chemistry",
+          "tips_key": "science"
+        }
+      ]
+    },
+    {
+      "name": "Biological science",
+      "subjects": [
+        {
+          "name": "Biology",
+          "tips_key": "science"
+        },
+        {
+          "name": "Physics",
+          "tips_key": "science"
+        },
+        {
+          "name": "Chemistry",
+          "tips_key": "science"
+        }
+      ]
+    },
+    {
+      "name": "Commerce",
+      "subjects": [
+        {
+          "name": "Accounting",
+          "tips_key": "maths"
+        },
+        {
+          "name": "Business Studies",
+          "tips_key": "memory"
+        },
+        {
+          "name": "Economics",
+          "tips_key": "memory"
+        }
+      ]
+    },
+    {
+      "name": "Technology",
+      "subjects": [
+        {
+          "name": "Engineering Technology",
+          "tips_key": "science"
+        },
+        {
+          "name": "Science for Technology",
+          "tips_key": "science"
+        },
+        {
+          "name": "ICT",
+          "tips_key": "science"
+        }
+      ]
+    },
+    {
+      "name": "Arts",
+      "subjects": []
+    }
+  ],
+  "al_common": [
+    {
+      "name": "General English",
+      "tips_key": "language"
+    },
+    {
+      "name": "Common General Test",
+      "tips_key": "general"
+    }
+  ]
+}

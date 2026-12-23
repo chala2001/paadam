@@ -1,0 +1,7 @@
+{
+  "maths": ["Do a few questions every day, not all on Sunday.", "Close the book and solve the example again yourself.", "Show every step. Steps earn marks.", "Time yourself on past papers.", "Mark with the scheme and save each mistake here."],
+  "science": ["Learn the idea first, then the definition.", "Draw and label diagrams from memory.", "Write the units in every calculation.", "Explain the topic aloud in your own words.", "Do past paper questions after each unit."],
+  "language": ["Read one page every day.", "Keep a list of new words and use each one in a sentence.", "Write one short essay each week.", "Ask someone to check your writing.", "Rewrite it with the corrections."],
+  "memory": ["Make one page of short notes for each lesson.", "Put events on a timeline.", "Close the notes and write what you remember.", "Revise after 1, 7 and 30 days.", "Practise structured questions with a time limit."],
+  "general": ["Study one small topic at a time.", "Test yourself without the book.", "Write down your mistakes.", "Revise again before you forget.", "Keep your phone in another room."]
+}
