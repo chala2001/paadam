@@ -1,5 +1,7 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react'
 
+const focusable = 'input, textarea, select, button, a[href], [tabindex]:not([tabindex="-1"])'
+
 type Props = { title: string; onClose: () => void; children: ReactNode }
 
 export default function Sheet({ title, onClose, children }: Props) {
@@ -8,7 +10,8 @@ export default function Sheet({ title, onClose, children }: Props) {
 
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null
-    dialogRef.current?.focus()
+    const first = dialogRef.current?.querySelector<HTMLElement>(focusable)
+    ;(first ?? dialogRef.current)?.focus()
     return () => previous?.focus()
   }, [])
 
@@ -27,6 +30,21 @@ export default function Sheet({ title, onClose, children }: Props) {
         tabIndex={-1}
         onKeyDown={(event) => {
           if (event.key === 'Escape') onClose()
+          if (event.key !== 'Tab') return
+          const items = Array.from(dialogRef.current!.querySelectorAll<HTMLElement>(focusable)).filter(
+            (item) => !item.hasAttribute('disabled'),
+          )
+          if (items.length === 0) return
+          const first = items[0]
+          const last = items[items.length - 1]
+          const active = document.activeElement
+          if (event.shiftKey && (active === first || active === dialogRef.current)) {
+            event.preventDefault()
+            last.focus()
+          } else if (!event.shiftKey && active === last) {
+            event.preventDefault()
+            first.focus()
+          }
         }}
         className="max-h-full w-full max-w-[640px] overflow-y-auto rounded-t-3xl bg-white p-5 focus:outline-none lg:max-w-[480px] lg:rounded-3xl"
       >

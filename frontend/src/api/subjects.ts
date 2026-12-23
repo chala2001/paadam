@@ -42,6 +42,17 @@ export type SubjectDetail = {
   week_minutes: number
 }
 
+export type NewUnit = { name: string }
+export type UnitChanges = Partial<{ name: string; status: UnitStatus }>
+export type NewNote = { kind: Note['kind']; title: string; body: string }
+
+export const nextStatus: Record<UnitStatus, UnitStatus> = {
+  todo: 'learning',
+  learning: 'revise',
+  revise: 'done',
+  done: 'todo',
+}
+
 export type NewSubject = { name: string; target_grade: string; target_mark: number }
 export type SubjectChanges = Partial<NewSubject & { tips_key: string; position: number }>
 
@@ -88,5 +99,79 @@ export function useDeleteSubject(id: number) {
       queryClient.invalidateQueries({ queryKey: ['subjects'] })
       queryClient.removeQueries({ queryKey: ['subject', id] })
     },
+  })
+}
+
+function useRefreshSubject(subjectId: number) {
+  const queryClient = useQueryClient()
+  return () => {
+    queryClient.invalidateQueries({ queryKey: ['subject', subjectId] })
+    queryClient.invalidateQueries({ queryKey: ['subjects'] })
+  }
+}
+
+export function useCreateUnit(subjectId: number) {
+  const refresh = useRefreshSubject(subjectId)
+  return useMutation({
+    mutationFn: (body: NewUnit) => apiSend<Unit>('POST', `/api/subjects/${subjectId}/units`, body),
+    onSuccess: refresh,
+  })
+}
+
+export function useUpdateUnit(subjectId: number) {
+  const queryClient = useQueryClient()
+  const refresh = useRefreshSubject(subjectId)
+  const key = ['subject', subjectId]
+  return useMutation({
+    mutationFn: ({ id, changes }: { id: number; changes: UnitChanges }) =>
+      apiSend<Unit>('PATCH', `/api/units/${id}`, changes),
+    onMutate: async ({ id, changes }) => {
+      await queryClient.cancelQueries({ queryKey: key })
+      const previous = queryClient.getQueryData<SubjectDetail>(key)
+      if (previous) {
+        queryClient.setQueryData<SubjectDetail>(key, {
+          ...previous,
+          units: previous.units.map((unit) => (unit.id === id ? { ...unit, ...changes } : unit)),
+        })
+      }
+      return { previous }
+    },
+    onError: (_error, _variables, context) => {
+      if (context?.previous) queryClient.setQueryData(key, context.previous)
+    },
+    onSettled: refresh,
+  })
+}
+
+export function useDeleteUnit(subjectId: number) {
+  const refresh = useRefreshSubject(subjectId)
+  return useMutation({
+    mutationFn: (id: number) => apiSend<void>('DELETE', `/api/units/${id}`),
+    onSuccess: refresh,
+  })
+}
+
+export function useCreateNote(subjectId: number) {
+  const refresh = useRefreshSubject(subjectId)
+  return useMutation({
+    mutationFn: (body: NewNote) => apiSend<Note>('POST', `/api/subjects/${subjectId}/notes`, body),
+    onSuccess: refresh,
+  })
+}
+
+export function useUpdateNote(subjectId: number) {
+  const refresh = useRefreshSubject(subjectId)
+  return useMutation({
+    mutationFn: ({ id, changes }: { id: number; changes: Partial<NewNote> }) =>
+      apiSend<Note>('PATCH', `/api/notes/${id}`, changes),
+    onSuccess: refresh,
+  })
+}
+
+export function useDeleteNote(subjectId: number) {
+  const refresh = useRefreshSubject(subjectId)
+  return useMutation({
+    mutationFn: (id: number) => apiSend<void>('DELETE', `/api/notes/${id}`),
+    onSuccess: refresh,
   })
 }
