@@ -122,6 +122,17 @@ export const text = {
     },
     tips: { heading: (name: string) => `How to study ${name}` },
   },
+  timetable: {
+    heading: 'My timetable',
+    add: 'Add slot',
+    daysLabel: 'Day of the week',
+    days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+    dayNames: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+    kinds: { self_study: 'Self study', tuition: 'Tuition', past_paper: 'Past paper', break: 'Break' },
+    empty: 'No slots on this day.',
+    loadFailed: 'Could not load your timetable.',
+    retry: 'Try again',
+  },
   settings: { logout: 'Log out' },
   wakingUp: 'Waking up, please wait.',
   nav: {
@@ -135,7 +146,6 @@ export const text = {
   pages: {
     today: { title: 'Today', line: 'Your plan for today will show here.' },
     focus: { title: 'Focus', line: 'Start a study timer here.' },
-    timetable: { title: 'Timetable', line: 'Your weekly timetable will show here.' },
     subjects: { title: 'Subjects', line: 'Your subjects will show here.' },
     progress: { title: 'Progress', line: 'Your marks and hours will show here.' },
     settings: { title: 'Settings', line: 'Change your details here.' },

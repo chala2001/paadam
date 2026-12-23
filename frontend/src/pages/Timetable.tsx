@@ -1,6 +1,94 @@
-import PlaceholderPage from '../components/PlaceholderPage'
+import { useState } from 'react'
+import { useTimetable, type Slot, type SlotKind } from '../api/timetable'
+import { focusClass, primaryButton } from '../components/styles'
 import { text } from '../text'
+import { colomboWeekday, formatTime } from '../time'
 
-export default function Timetable() {
-  return <PlaceholderPage title={text.pages.timetable.title} line={text.pages.timetable.line} />
+const looks: Record<SlotKind, string> = {
+  self_study: 'bg-sky text-ink',
+  past_paper: 'bg-marigold text-ink',
+  tuition: 'bg-ink text-white',
+  break: 'border border-line bg-white text-text',
+}
+
+type Props = { onAdd?: () => void; onSelect?: (slot: Slot) => void }
+
+function SlotRow({ slot, onSelect }: { slot: Slot; onSelect?: (slot: Slot) => void }) {
+  const name = slot.kind === 'break' ? slot.title : (slot.subject_name ?? '')
+  return (
+    <li className="flex items-start gap-3">
+      <span className="w-16 shrink-0 pt-3 text-sm text-muted">{formatTime(slot.start_time)}</span>
+      <button
+        type="button"
+        onClick={() => onSelect?.(slot)}
+        className={`min-h-11 min-w-0 flex-1 rounded-2xl px-4 py-3 text-left ${looks[slot.kind]} ${focusClass}`}
+      >
+        <span className="flex items-start justify-between gap-3">
+          <span className="min-w-0 break-words font-semibold">{name}</span>
+          <span className="shrink-0 text-xs font-semibold">{text.timetable.kinds[slot.kind]}</span>
+        </span>
+        {slot.note && <span className="mt-1 block break-words text-sm">{slot.note}</span>}
+      </button>
+    </li>
+  )
+}
+
+export default function Timetable({ onAdd, onSelect }: Props) {
+  const timetable = useTimetable()
+  const [day, setDay] = useState(() => colomboWeekday())
+  const slots = timetable.data?.slots.filter((slot) => slot.weekday === day)
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold text-ink">{text.timetable.heading}</h1>
+        <button type="button" onClick={onAdd} className={primaryButton}>
+          {text.timetable.add}
+        </button>
+      </div>
+      <div role="group" aria-label={text.timetable.daysLabel} className="grid grid-cols-7 gap-1">
+        {text.timetable.days.map((name, index) => (
+          <button
+            key={name}
+            type="button"
+            aria-pressed={index === day}
+            aria-label={text.timetable.dayNames[index]}
+            onClick={() => setDay(index)}
+            className={`min-h-11 rounded-xl text-sm font-semibold ${
+              index === day ? 'bg-ink text-white' : 'border border-line bg-white text-ink'
+            } ${focusClass}`}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
+      <section aria-label={text.timetable.heading} className="rounded-2xl border border-line bg-white p-3">
+        {timetable.isPending && (
+          <div role="status" aria-label={text.auth.loading}>
+            <ul aria-hidden="true" className="flex flex-col gap-3">
+              {[0, 1, 2].map((key) => (
+                <li key={key} className="h-16 rounded-2xl bg-pale" />
+              ))}
+            </ul>
+          </div>
+        )}
+        {timetable.isError && (
+          <div role="alert" className="flex flex-col items-start gap-3 p-2">
+            <p>{text.timetable.loadFailed}</p>
+            <button type="button" onClick={() => timetable.refetch()} className={primaryButton}>
+              {text.timetable.retry}
+            </button>
+          </div>
+        )}
+        {slots && slots.length === 0 && <p className="p-2 text-muted">{text.timetable.empty}</p>}
+        {slots && slots.length > 0 && (
+          <ul className="flex flex-col gap-3">
+            {slots.map((slot) => (
+              <SlotRow key={slot.id} slot={slot} onSelect={onSelect} />
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
+  )
 }
