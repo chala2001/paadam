@@ -233,3 +233,55 @@ class TaskOut(BaseModel):
     minutes: int | None
     due_on: date
     done: bool
+
+
+class TodaySlot(BaseModel):
+    id: int
+    subject_id: int | None
+    subject_name: str | None
+    kind: SlotKind
+    title: str
+    note: str
+    start_time: str
+    end_time: str
+    done: bool
+
+
+class NowOut(BaseModel):
+    state: Literal["running", "next", "tomorrow", "rest", "empty"]
+    slot: TodaySlot | None
+    next_study: TodaySlot | None
+
+
+class DoItemOut(BaseModel):
+    type: Literal["slot", "unit", "task"]
+    id: int
+    title: str
+    subtitle_kind: Literal["slot_now", "slot_at", "revise", "task"]
+    minutes: int | None
+    done: bool
+    subject_id: int | None
+    start_time: str | None
+    end_time: str | None
+    due_on: date | None
+    note: str
+
+
+class TodayOut(BaseModel):
+    name: str
+    date: date
+    weekday: int
+    grade: int | None
+    days_left: int | None
+    my_words: str
+    now: NowOut
+    do_next: list[DoItemOut]
+    study_minutes: int
+    study_goal: int
+    phone_minutes: int
+    phone_limit: int
+    slots: list[TodaySlot]
+
+
+class SlotCheckBody(BaseModel):
+    done: bool
