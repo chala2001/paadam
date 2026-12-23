@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { MemoryRouter } from 'react-router'
-import { jsonResponse, sampleMe, sampleTodayBase, stubApi } from '../testUtils'
+import { MemoryRouter, Route, Routes } from 'react-router'
+import { errorResponse, jsonResponse, sampleMe, sampleTodayBase, stubApi } from '../testUtils'
+import TodayPage from './Today'
 import type { SubjectSummary } from '../api/subjects'
 import type { Today } from '../api/today'
 import { saveTimer, startTimer } from '../focusTimer'
@@ -38,20 +39,33 @@ function runningToday(): Today {
   }
 }
 
-function renderFocus(path = '/focus', today: Today = sampleTodayBase) {
-  stubApi({
+function renderFocus(
+  path = '/focus',
+  today: Today = sampleTodayBase,
+  sessions: () => Response = () => jsonResponse({ id: 1 }, 201),
+) {
+  const fetchMock = stubApi({
     '/api/me': () => jsonResponse(sampleMe),
     '/api/today': () => jsonResponse(today),
     '/api/subjects': () => jsonResponse(subjects),
     '/api/phone': () => jsonResponse({ day: '2026-12-23', limit: 60, total: 0, apps: [] }),
+    '/api/sessions': sessions,
   })
-  return render(
+  render(
     <QueryClientProvider client={new QueryClient()}>
       <MemoryRouter initialEntries={[path]}>
-        <Focus />
+        <Routes>
+          <Route path="/focus" element={<Focus />} />
+          <Route path="/" element={<TodayPage />} />
+        </Routes>
       </MemoryRouter>
     </QueryClientProvider>,
   )
+  return fetchMock
+}
+
+function sessionCalls(fetchMock: ReturnType<typeof stubApi>) {
+  return fetchMock.mock.calls.filter(([url]) => String(url) === '/api/sessions')
 }
 
 function advance(ms: number) {
@@ -151,5 +165,57 @@ describe('Focus timer', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Yes, stop' }))
     expect(localStorage.getItem('paadam.focus')).toBeNull()
     expect(screen.getByRole('button', { name: 'Start' })).toBeInTheDocument()
+  })
+})
+
+describe('Focus finish and save', () => {
+  it('does not send under 1 minute', async () => {
+    saveTimer(startTimer(1, '2026-12-23', T0 - 30_000))
+    const fetchMock = renderFocus('/focus')
+    fireEvent.click(await screen.findByRole('button', { name: 'Finish and save' }))
+    expect(await screen.findByText('Less than 1 minute is not saved.')).toBeInTheDocument()
+    expect(sessionCalls(fetchMock)).toHaveLength(0)
+    expect(localStorage.getItem('paadam.focus')).toBeNull()
+  })
+
+  it('sends the study minutes and goes to Today', async () => {
+    const state = startTimer(2, '2026-12-23', T0 - 30 * MIN)
+    saveTimer(state)
+    const fetchMock = renderFocus('/focus')
+    fireEvent.click(await screen.findByRole('button', { name: 'Finish and save' }))
+    expect(await screen.findByText('Studied today')).toBeInTheDocument()
+    const calls = sessionCalls(fetchMock)
+    expect(calls).toHaveLength(1)
+    expect(JSON.parse(String(calls[0][1]?.body))).toEqual({
+      client_id: state.client_id,
+      subject_id: 2,
+      day: '2026-12-23',
+      minutes: 25,
+    })
+    expect(localStorage.getItem('paadam.focus')).toBeNull()
+    expect(localStorage.getItem('paadam.pendingSessions')).toBeNull()
+  })
+
+  it('keeps a failed save for later and shows the note on Today', async () => {
+    const state = startTimer(1, '2026-12-23', T0 - 10 * MIN)
+    saveTimer(state)
+    renderFocus('/focus', sampleTodayBase, () => errorResponse(500, 'SERVER'))
+    fireEvent.click(await screen.findByRole('button', { name: 'Finish and save' }))
+    expect(
+      await screen.findByText('Your minutes are saved on this device and will be sent when you are back online.'),
+    ).toBeInTheDocument()
+    expect(JSON.parse(localStorage.getItem('paadam.pendingSessions')!)).toEqual([
+      { client_id: state.client_id, subject_id: 1, day: '2026-12-23', minutes: 10 },
+    ])
+    expect(localStorage.getItem('paadam.focus')).toBeNull()
+  })
+
+  it('shows the server message on a rejected save', async () => {
+    saveTimer(startTimer(1, '2026-12-23', T0 - 10 * MIN))
+    renderFocus('/focus', sampleTodayBase, () => errorResponse(422, 'INVALID', 'Minutes are not valid.'))
+    fireEvent.click(await screen.findByRole('button', { name: 'Finish and save' }))
+    expect(await screen.findByText('Minutes are not valid.')).toBeInTheDocument()
+    expect(localStorage.getItem('paadam.focus')).toBeNull()
+    expect(localStorage.getItem('paadam.pendingSessions')).toBeNull()
   })
 })

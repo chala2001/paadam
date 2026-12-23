@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { useQueryClient } from '@tanstack/react-query'
+import { useNavigate, useSearchParams } from 'react-router'
+import { ApiError } from '../api/client'
+import { saveSession } from '../api/sessions'
 import { useSubjects } from '../api/subjects'
 import { useToday } from '../api/today'
 import PhonePanel from '../components/PhonePanel'
@@ -16,8 +19,10 @@ import {
   resume,
   saveTimer,
   startTimer,
+  studyMinutes,
   type TimerState,
 } from '../focusTimer'
+import { addPending } from '../pendingSessions'
 import { text } from '../text'
 
 const RADIUS = 90
@@ -52,8 +57,6 @@ function beep() {
   }
 }
 
-function onFinish() {}
-
 const buttonBase = `min-h-11 rounded-[14px] px-4 font-semibold ${focusClass}`
 
 export default function Focus() {
@@ -64,7 +67,11 @@ export default function Focus() {
   const [timer, setTimer] = useState<TimerState | null>(loadTimer)
   const [chosen, setChosen] = useState<number | null>(null)
   const [confirming, setConfirming] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [message, setMessage] = useState<string | null>(null)
   const [, redraw] = useState(0)
+  const navigate = useNavigate()
+  const queryClient = useQueryClient()
 
   const fromParam = Number(params.get('subject')) || null
   const slot = today.data?.now.state === 'running' ? today.data.now.slot : null
@@ -105,6 +112,35 @@ export default function Focus() {
     clearTimer()
     setTimer(null)
     setConfirming(false)
+  }
+
+  async function onFinish() {
+    if (!timer || saving) return
+    const minutes = studyMinutes(timer, Date.now())
+    if (minutes < 1) {
+      stop()
+      setMessage(t.tooShort)
+      return
+    }
+    const body = { client_id: timer.client_id, subject_id: timer.subject_id, day: timer.day, minutes }
+    setSaving(true)
+    setMessage(null)
+    try {
+      await saveSession(body)
+      clearTimer()
+      void queryClient.invalidateQueries({ queryKey: ['today'] })
+      navigate('/')
+    } catch (error) {
+      if (error instanceof ApiError && (error.status === 404 || error.status === 422)) {
+        stop()
+        setMessage(error.message)
+        setSaving(false)
+        return
+      }
+      addPending(body)
+      clearTimer()
+      navigate('/', { state: { note: t.savedLater } })
+    }
   }
 
   const length = phase.phase === 'break' ? BREAK_MS : STUDY_MS
@@ -163,6 +199,12 @@ export default function Focus() {
           </div>
         </div>
 
+        {message && (
+          <p role="alert" className="text-center font-semibold text-marigold">
+            {message}
+          </p>
+        )}
+
         {finished && (
           <p role="status" className="font-heading text-xl font-bold text-marigold">
             {t.wellDone}
@@ -209,7 +251,12 @@ export default function Focus() {
             )}
             {timer && (
               <>
-                <button type="button" onClick={onFinish} className={`${buttonBase} bg-white text-ink`}>
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={() => void onFinish()}
+                  className={`${buttonBase} bg-white text-ink disabled:opacity-60`}
+                >
                   {t.finish}
                 </button>
                 <button

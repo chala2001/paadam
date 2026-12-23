@@ -228,6 +228,8 @@ export const text = {
     wellDone: 'Well done',
     timerLabel: 'Time left',
     phoneArea: 'Phone time',
+    tooShort: 'Less than 1 minute is not saved.',
+    savedLater: 'Your minutes are saved on this device and will be sent when you are back online.',
   },
   phone: {
     heading: 'Phone time today',

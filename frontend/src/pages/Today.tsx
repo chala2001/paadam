@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { useToday, type Now, type TodaySlot } from '../api/today'
 import DoNextList from '../components/DoNextList'
 import { slotLooks } from '../components/slotLooks'
@@ -55,6 +55,7 @@ function NowPanel({ now }: { now: Now }) {
 export default function Today() {
   const today = useToday()
   const data = today.data
+  const note = (useLocation().state as { note?: string } | null)?.note
 
   if (today.isPending) {
     return (
@@ -96,6 +97,12 @@ export default function Today() {
           </p>
         )}
       </header>
+
+      {note && (
+        <p role="status" className="rounded-2xl bg-pale p-3 text-sm text-ink lg:col-span-2">
+          {note}
+        </p>
+      )}
 
       <NowPanel now={data.now} />
 
