@@ -65,3 +65,27 @@ export function useLogout() {
     onSuccess: () => queryClient.setQueryData(['me'], null),
   })
 }
+
+export type MeChanges = Partial<
+  Pick<Me, 'grade' | 'exam_date' | 'my_words' | 'daily_study_minutes' | 'daily_phone_minutes'>
+>
+
+export function useUpdateMe() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (changes: MeChanges) => apiSend<Me>('PATCH', '/api/me', changes),
+    onSuccess: (me) => {
+      queryClient.setQueryData(['me'], me)
+      void queryClient.invalidateQueries({ queryKey: ['today'] })
+      void queryClient.invalidateQueries({ queryKey: ['progress'] })
+    },
+  })
+}
+
+export function useDeleteMe() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: () => apiSend<void>('DELETE', '/api/me', { confirm: 'DELETE' }),
+    onSuccess: () => queryClient.clear(),
+  })
+}
