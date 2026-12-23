@@ -1,7 +1,9 @@
+import { useState } from 'react'
 import { useTickItem, type DoItem } from '../api/today'
 import { text } from '../text'
 import { formatTime } from '../time'
-import { focusClass } from './styles'
+import { focusClass, secondaryButton } from './styles'
+import TaskSheet from './TaskSheet'
 
 function daysBetween(from: string, to: string) {
   return Math.round((Date.parse(to) - Date.parse(from)) / 86400000)
@@ -18,8 +20,22 @@ function subtitle(item: DoItem, date: string) {
   return late <= 0 ? text.today.taskToday : text.today.taskLate(late)
 }
 
+function labelOf(item: DoItem, date: string) {
+  return (
+    <>
+      <span
+        id={`do-title-${item.type}-${item.id}`}
+        className={`block break-words font-semibold ${item.done ? 'text-muted line-through' : 'text-ink'}`}>
+        {item.title}
+      </span>
+      <span className="block break-words text-sm text-muted">{subtitle(item, date)}</span>
+    </>
+  )
+}
+
 export default function DoNextList({ items, date }: { items: DoItem[]; date: string }) {
   const tick = useTickItem()
+  const [sheet, setSheet] = useState<'add' | DoItem | null>(null)
   const doneCount = items.filter((item) => item.done).length
 
   return (
@@ -45,12 +61,20 @@ export default function DoNextList({ items, date }: { items: DoItem[]; date: str
                   className={`size-6 shrink-0 accent-blue ${focusClass}`}
                 />
                 <span className="min-w-0 flex-1">
-                  <span
-                    id={`do-title-${item.type}-${item.id}`}
-                    className={`block break-words font-semibold ${item.done ? 'text-muted line-through' : 'text-ink'}`}>
-                    {item.title}
-                  </span>
-                  <span className="block break-words text-sm text-muted">{subtitle(item, date)}</span>
+                  {item.type === 'task' ? (
+                    <button
+                      type="button"
+                      aria-label={text.tasks.editLabel(item.title)}
+                      onClick={(event) => {
+                        event.preventDefault()
+                        setSheet(item)
+                      }}
+                      className={`block w-full min-w-0 rounded-lg text-left ${focusClass}`}>
+                      {labelOf(item, date)}
+                    </button>
+                  ) : (
+                    labelOf(item, date)
+                  )}
                 </span>
                 {item.minutes !== null && (
                   <span className="shrink-0 text-sm text-text">{text.today.minutes(item.minutes)}</span>
@@ -61,6 +85,17 @@ export default function DoNextList({ items, date }: { items: DoItem[]; date: str
         </ul>
       )}
       {tick.isError && <p role="alert" className="text-sm font-semibold text-ink">{text.today.saveFailed}</p>}
+      <button type="button" onClick={() => setSheet('add')} className={`${secondaryButton} self-start`}>
+        {text.tasks.add}
+      </button>
+      {sheet && (
+        <TaskSheet
+          key={sheet === 'add' ? 'add' : sheet.id}
+          item={sheet === 'add' ? undefined : sheet}
+          today={date}
+          onClose={() => setSheet(null)}
+        />
+      )}
     </>
   )
 }
