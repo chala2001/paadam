@@ -4,6 +4,16 @@ export const text = {
     ok: 'API ok',
     error: 'Cannot reach the server. Please try again.',
   },
+  auth: { loading: 'Loading...' },
+  login: {
+    heading: 'Know what to study next',
+    testA: 'Log in as Test student A',
+    testB: 'Log in as Test student B',
+    googleSoon: 'Google sign-in is coming soon.',
+    notActive: 'This Gmail is not active yet.',
+    failed: 'Could not log in. Please try again.',
+  },
+  settings: { logout: 'Log out' },
   wakingUp: 'Waking up, please wait.',
   nav: {
     main: 'Main menu',
@@ -14,7 +24,6 @@ export const text = {
     progress: 'Progress',
   },
   pages: {
-    login: { title: 'Log in', line: 'Sign in with Google to start.' },
     setup: { title: 'Set up', line: 'Choose your grade, subjects and exam date.' },
     today: { title: 'Today', line: 'Your plan for today will show here.' },
     focus: { title: 'Focus', line: 'Start a study timer here.' },
