@@ -204,3 +204,32 @@ class TimetableOut(BaseModel):
     slots: list[SlotOut]
     unslotted: list[UnslottedSubject]
     gap: GapOut | None
+
+
+class TaskCreate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    title: str = Field(min_length=1, max_length=120)
+    subject_id: int | None = None
+    minutes: int | None = Field(default=None, ge=1, le=600)
+    due_on: date | None = None
+
+
+class TaskUpdate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    title: str | None = Field(default=None, min_length=1, max_length=120)
+    subject_id: int | None = None
+    minutes: int | None = Field(default=None, ge=1, le=600)
+    due_on: date | None = None
+    done: bool | None = None
+
+
+class TaskOut(BaseModel):
+    id: int
+    subject_id: int | None
+    subject_name: str | None
+    title: str
+    minutes: int | None
+    due_on: date
+    done: bool
