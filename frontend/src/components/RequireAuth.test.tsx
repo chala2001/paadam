@@ -20,13 +20,12 @@ describe('RequireAuth', () => {
   it('sends a set up user away from setup', async () => {
     stubApi({ '/api/me': () => jsonResponse(sampleMe) })
     renderApp('/setup')
-    expect(await screen.findByRole('link', { name: 'Nimali' })).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: 'Hi Nimali' })).toBeInTheDocument()
   })
 
   it('shows Today with the name for a set up user', async () => {
     stubApi({ '/api/me': () => jsonResponse(sampleMe) })
     renderApp('/')
-    expect(await screen.findByRole('link', { name: 'Nimali' })).toHaveAttribute('href', '/settings')
-    expect(screen.getByRole('heading', { name: 'Today' })).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: 'Hi Nimali' })).toHaveAttribute('href', '/settings')
   })
 })

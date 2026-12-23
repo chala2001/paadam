@@ -5,6 +5,13 @@ export function formatTime(value: string): string {
   return `${hour % 12 === 0 ? 12 : hour % 12}:${minutes} ${suffix}`
 }
 
+export function formatMinutes(total: number): string {
+  const hours = Math.floor(total / 60)
+  const rest = total % 60
+  if (hours === 0) return `${rest} min`
+  return rest === 0 ? `${hours} h` : `${hours} h ${rest} min`
+}
+
 const weekdayIndex: Record<string, number> = { Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4, Sat: 5, Sun: 6 }
 
 export function colomboWeekday(now: Date = new Date()): number {

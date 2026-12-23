@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { colomboWeekday, formatTime } from './time'
+import { colomboWeekday, formatMinutes, formatTime } from './time'
+
+describe('formatMinutes', () => {
+  it('formats minutes and hours', () => {
+    expect(formatMinutes(0)).toBe('0 min')
+    expect(formatMinutes(35)).toBe('35 min')
+    expect(formatMinutes(80)).toBe('1 h 20 min')
+    expect(formatMinutes(180)).toBe('3 h')
+  })
+})
 
 describe('formatTime', () => {
   it('formats 12 hour times', () => {
