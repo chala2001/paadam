@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import MarkSheet from '../components/MarkSheet'
+import WeekPanels from '../components/WeekPanels'
 import MarksPanel from '../components/MarksPanel'
 import { primaryButton } from '../components/styles'
 import { useProgress, type Mark } from '../api/progress'
@@ -55,7 +56,9 @@ export default function Progress() {
             onAdd={openAdd}
             onSelectMark={(mark) => setSheet({ mark })}
           />
-          <section aria-label={text.progress.thisWeek} className="flex min-w-0 flex-col gap-4" />
+          <section aria-label={text.progress.thisWeek} className="flex min-w-0 flex-col gap-4">
+            <WeekPanels hours={progress.data.hours} phone={progress.data.phone} studyMore={progress.data.study_more} />
+          </section>
         </div>
       )}
       {sheet && subjects && (

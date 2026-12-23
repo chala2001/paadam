@@ -1,8 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { Progress as ProgressData, SubjectMarks } from '../api/progress'
 import { errorResponse, jsonResponse, stubApi } from '../testUtils'
+import { MemoryRouter } from 'react-router'
 import Progress from './Progress'
 
 afterEach(() => vi.unstubAllGlobals())
@@ -38,10 +39,25 @@ const data: ProgressData = {
   study_more: null,
 }
 
+const week: Pick<ProgressData, 'hours' | 'phone'> = {
+  hours: {
+    total_minutes: 840,
+    goal_minutes: 1080,
+    subjects: [
+      { id: 1, name: 'Maths', minutes: 240 },
+      { id: 2, name: 'Science', minutes: 210 },
+      { id: 3, name: 'English', minutes: 0 },
+    ],
+  },
+  phone: { this_week: 310, last_week: 430 },
+}
+
 function renderPage() {
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <Progress />
+      <MemoryRouter>
+        <Progress />
+      </MemoryRouter>
     </QueryClientProvider>,
   )
 }
@@ -212,5 +228,52 @@ describe('Progress page', () => {
     renderPage()
     expect(await screen.findByRole('alert')).toHaveTextContent('Could not load your progress.')
     expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument()
+  })
+
+  describe('this week panels', () => {
+    const open = async (extra: Partial<ProgressData>) => {
+      stubApi({ '/api/progress': () => jsonResponse({ ...data, ...week, ...extra }) })
+      renderPage()
+      return within(await screen.findByRole('region', { name: 'This week' }))
+    }
+
+    it('shows hours total, goal, rows and bars', async () => {
+      const panel = await open({})
+      await panel.findByText('14 h of 18 h')
+      const rows = panel.getAllByRole('listitem')
+      expect(rows.map((row) => row.textContent)).toEqual(['Maths4 h', 'Science3.5 h', 'English0 h'])
+      const bars = panel.getAllByTestId('hours-bar').map((bar) => (bar.firstChild as HTMLElement).style.width)
+      expect(bars).toEqual(['100%', '87.5%', '0%'])
+    })
+
+    it('shows phone time and a calmer comparison', async () => {
+      const panel = await open({})
+      expect(await panel.findByText('5 h 10 min')).toBeInTheDocument()
+      expect(panel.getByText('2 h less than last week')).toBeInTheDocument()
+    })
+
+    it('shows more and same phone lines', async () => {
+      let panel = await open({ phone: { this_week: 100, last_week: 60 } })
+      expect(await panel.findByText('40 min more than last week')).toBeInTheDocument()
+      cleanup()
+      panel = await open({ phone: { this_week: 60, last_week: 60 } })
+      expect(await panel.findByText('Same as last week')).toBeInTheDocument()
+    })
+
+    it('shows Study more as a link with the reason', async () => {
+      let panel = await open({ study_more: { subject_id: 4, name: 'History', latest_mark: 40, week_minutes: 30 } })
+      const link = await panel.findByRole('link', { name: /History/ })
+      expect(link).toHaveAttribute('href', '/subjects/4')
+      expect(link).toHaveTextContent('Study moreHistoryLow marks, few hours')
+      cleanup()
+      panel = await open({ study_more: { subject_id: 4, name: 'History', latest_mark: 40, week_minutes: 90 } })
+      expect(await panel.findByText('Lowest latest mark')).toBeInTheDocument()
+    })
+
+    it('hides Study more when there is none', async () => {
+      const panel = await open({})
+      await panel.findByText('14 h of 18 h')
+      expect(panel.queryByRole('link')).not.toBeInTheDocument()
+    })
   })
 })
