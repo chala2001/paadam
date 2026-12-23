@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { colomboWeekday, formatMinutes, formatTime } from './time'
+import { colomboWeekday, formatHours, formatMinutes, formatTime } from './time'
 
 describe('formatMinutes', () => {
   it('formats minutes and hours', () => {
@@ -7,6 +7,16 @@ describe('formatMinutes', () => {
     expect(formatMinutes(35)).toBe('35 min')
     expect(formatMinutes(80)).toBe('1 h 20 min')
     expect(formatMinutes(180)).toBe('3 h')
+  })
+})
+
+describe('formatHours', () => {
+  it('uses at most one decimal', () => {
+    expect(formatHours(240)).toBe('4 h')
+    expect(formatHours(210)).toBe('3.5 h')
+    expect(formatHours(30)).toBe('0.5 h')
+    expect(formatHours(0)).toBe('0 h')
+    expect(formatHours(20)).toBe('0.3 h')
   })
 })
 

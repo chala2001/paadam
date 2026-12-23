@@ -318,5 +318,70 @@ class PhoneSet(BaseModel):
     minutes: int = Field(ge=0, le=1440)
 
 
+class MarkCreate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    subject_id: int
+    exam_name: str = Field(min_length=1, max_length=60)
+    taken_on: date
+    mark: int = Field(ge=0, le=100)
+
+
+class MarkUpdate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    subject_id: int | None = None
+    exam_name: str | None = Field(default=None, min_length=1, max_length=60)
+    taken_on: date | None = None
+    mark: int | None = Field(default=None, ge=0, le=100)
+
+
+class MarkOut(BaseModel):
+    id: int
+    subject_id: int
+    exam_name: str
+    taken_on: date
+    mark: int
+
+
 class SlotCheckBody(BaseModel):
     done: bool
+
+
+class SubjectMarks(BaseModel):
+    id: int
+    name: str
+    target_grade: str
+    target_mark: int
+    marks: list[MarkOut]
+
+
+class HoursSubject(BaseModel):
+    id: int
+    name: str
+    minutes: int
+
+
+class Hours(BaseModel):
+    total_minutes: int
+    goal_minutes: int
+    subjects: list[HoursSubject]
+
+
+class PhoneWeek(BaseModel):
+    this_week: int
+    last_week: int
+
+
+class StudyMore(BaseModel):
+    subject_id: int
+    name: str
+    latest_mark: int
+    week_minutes: int
+
+
+class ProgressOut(BaseModel):
+    subjects: list[SubjectMarks]
+    hours: Hours
+    phone: PhoneWeek
+    study_more: StudyMore | None
