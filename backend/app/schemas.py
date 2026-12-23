@@ -129,3 +129,19 @@ class UnitUpdate(BaseModel):
     name: str | None = Field(default=None, min_length=1, max_length=120)
     status: Literal["todo", "learning", "revise", "done"] | None = None
     position: int | None = Field(default=None, ge=0, le=1000)
+
+
+class NoteCreate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    kind: Literal["note", "mistake", "plan"] = "note"
+    title: str = Field(min_length=1, max_length=100)
+    body: str = Field(default="", max_length=5000)
+
+
+class NoteUpdate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    kind: Literal["note", "mistake", "plan"] | None = None
+    title: str | None = Field(default=None, min_length=1, max_length=100)
+    body: str | None = Field(default=None, max_length=5000)
