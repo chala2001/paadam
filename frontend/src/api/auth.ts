@@ -50,6 +50,14 @@ export function useTestLogin() {
   })
 }
 
+export function useGoogleSignIn() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (credential: string) => apiSend<Me>('POST', '/api/auth/google', { credential }),
+    onSuccess: (me) => queryClient.setQueryData(['me'], me),
+  })
+}
+
 export function useLogout() {
   const queryClient = useQueryClient()
   return useMutation({

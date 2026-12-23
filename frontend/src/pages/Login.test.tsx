@@ -1,9 +1,23 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import type { ReactNode } from 'react'
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 
 import { errorResponse, jsonResponse, renderApp, sampleConfig, sampleMe, stubApi } from '../testUtils'
 
-afterEach(() => vi.unstubAllGlobals())
+vi.mock('@react-oauth/google', () => ({
+  GoogleOAuthProvider: ({ children }: { children: ReactNode }) => <>{children}</>,
+  GoogleLogin: ({ onSuccess, onError }: { onSuccess: (r: { credential: string }) => void; onError: () => void }) => (
+    <>
+      <button onClick={() => onSuccess({ credential: 'tok' })}>Google test button</button>
+      <button onClick={() => onError()}>Google error button</button>
+    </>
+  ),
+}))
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+  vi.unstubAllEnvs()
+})
 
 const loggedOut = () => errorResponse(401, 'NOT_LOGGED_IN')
 
@@ -21,7 +35,7 @@ describe('Login', () => {
       '/api/config': () => jsonResponse({ ...sampleConfig, test_login: false }),
     })
     renderApp('/login')
-    expect(await screen.findByText('Google sign-in is coming soon.')).toBeInTheDocument()
+    expect(await screen.findByText('Login is not set up yet.')).toBeInTheDocument()
     expect(screen.queryByRole('button')).not.toBeInTheDocument()
   })
 
@@ -59,5 +73,50 @@ describe('Login', () => {
     })
     renderApp('/timetable')
     expect(await screen.findByText('This Gmail is not active yet.')).toBeInTheDocument()
+  })
+
+  describe('with a Google client ID', () => {
+    const setup = (google: () => Response) => {
+      vi.stubEnv('VITE_GOOGLE_CLIENT_ID', 'client-id')
+      const fetchMock = stubApi({
+        '/api/me': loggedOut,
+        '/api/config': () => jsonResponse(sampleConfig),
+        '/api/auth/google': google,
+      })
+      renderApp('/login')
+      return fetchMock
+    }
+
+    it('posts the credential and opens the app', async () => {
+      const fetchMock = setup(() => jsonResponse(sampleMe))
+      fireEvent.click(await screen.findByRole('button', { name: 'Google test button' }))
+      await waitFor(() => expect(screen.getByRole('link', { name: 'Hi Nimali' })).toBeInTheDocument())
+      const call = fetchMock.mock.calls.find(([url]) => url === '/api/auth/google')!
+      expect((call[1] as RequestInit).body).toBe('{"credential":"tok"}')
+    })
+
+    it('opens setup when setup is not done', async () => {
+      setup(() => jsonResponse({ ...sampleMe, setup_done: false }))
+      fireEvent.click(await screen.findByRole('button', { name: 'Google test button' }))
+      expect(await screen.findByText('I am studying for')).toBeInTheDocument()
+    })
+
+    it('shows the not active message', async () => {
+      setup(() => errorResponse(403, 'NOT_ACTIVE'))
+      fireEvent.click(await screen.findByRole('button', { name: 'Google test button' }))
+      expect(await screen.findByText('This Gmail is not active yet.')).toBeInTheDocument()
+    })
+
+    it('shows the server message for too many tries', async () => {
+      setup(() => errorResponse(429, 'TOO_MANY', 'Too many tries. Wait a minute.'))
+      fireEvent.click(await screen.findByRole('button', { name: 'Google test button' }))
+      expect(await screen.findByText('Too many tries. Wait a minute.')).toBeInTheDocument()
+    })
+
+    it('shows a message when Google itself fails', async () => {
+      setup(() => jsonResponse(sampleMe))
+      fireEvent.click(await screen.findByRole('button', { name: 'Google error button' }))
+      expect(await screen.findByText('Google login failed. Please try again.')).toBeInTheDocument()
+    })
   })
 })
