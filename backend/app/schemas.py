@@ -115,3 +115,17 @@ class SubjectUpdate(BaseModel):
     target_grade: str | None = Field(default=None, min_length=1, max_length=10)
     target_mark: int | None = Field(default=None, ge=0, le=100)
     position: int | None = Field(default=None, ge=0, le=1000)
+
+
+class UnitCreate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    name: str = Field(min_length=1, max_length=120)
+
+
+class UnitUpdate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    name: str | None = Field(default=None, min_length=1, max_length=120)
+    status: Literal["todo", "learning", "revise", "done"] | None = None
+    position: int | None = Field(default=None, ge=0, le=1000)
