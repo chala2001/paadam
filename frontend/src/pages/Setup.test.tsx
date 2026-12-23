@@ -86,7 +86,7 @@ describe('Setup', () => {
     await screen.findByText('Buddhism')
     fireEvent.change(screen.getByLabelText('My goal, in my own words'), { target: { value: '9 As.' } })
     fireEvent.click(screen.getByRole('button', { name: 'Save and start' }))
-    await waitFor(() => expect(screen.getByRole('heading', { name: 'Today' })).toBeInTheDocument())
+    await waitFor(() => expect(screen.getByRole('link', { name: 'Hi Nimali' })).toBeInTheDocument())
     const call = fetchMock.mock.calls.find(([url]) => url === '/api/setup')!
     const init = call[1] as RequestInit
     expect(JSON.parse(init.body as string)).toEqual({

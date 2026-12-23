@@ -33,7 +33,7 @@ describe('Login', () => {
     })
     renderApp('/login')
     fireEvent.click(await screen.findByRole('button', { name: 'Log in as Test student A' }))
-    await waitFor(() => expect(screen.getByRole('link', { name: 'Nimali' })).toBeInTheDocument())
+    await waitFor(() => expect(screen.getByRole('link', { name: 'Hi Nimali' })).toBeInTheDocument())
     const call = fetchMock.mock.calls.find(([url]) => url === '/api/auth/test-login')!
     const init = call[1] as RequestInit
     expect(init.body).toBe('{"student":"a"}')

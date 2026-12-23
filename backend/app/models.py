@@ -121,6 +121,7 @@ class Unit(Base):
     status: Mapped[str] = mapped_column(Text, server_default="todo")
     revise_step: Mapped[int] = mapped_column(SmallInteger, server_default="0")
     next_revise_on: Mapped[date | None] = mapped_column(Date)
+    last_revised_on: Mapped[date | None] = mapped_column(Date)
     position: Mapped[int] = mapped_column(SmallInteger, server_default="0")
 
 

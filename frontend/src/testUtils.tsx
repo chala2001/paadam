@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter } from 'react-router'
 import App from './App'
 import type { Me } from './api/auth'
+import type { Today } from './api/today'
 
 export const sampleMe: Me = {
   id: 1,
@@ -18,6 +19,22 @@ export const sampleMe: Me = {
   access_ends_on: null,
 }
 
+export const sampleTodayBase: Today = {
+  name: 'Nimali',
+  date: '2026-12-23',
+  weekday: 2,
+  grade: 11,
+  days_left: null,
+  my_words: '',
+  now: { state: 'empty', slot: null, next_study: null },
+  do_next: [],
+  study_minutes: 0,
+  study_goal: 120,
+  phone_minutes: 0,
+  phone_limit: 60,
+  slots: [],
+}
+
 export const sampleConfig = { contact_text: 'Contact us to get access.', test_login: true }
 
 export function jsonResponse(body: unknown, status = 200) {
@@ -30,7 +47,9 @@ export function errorResponse(status: number, code: string, message = code) {
 
 export function stubApi(routes: Record<string, () => Response>) {
   const fetchMock = vi.fn((input: RequestInfo | URL, _init?: RequestInit) => {
-    const handler = routes[String(input)]
+    const url = String(input)
+    const handler = routes[url]
+    if (!handler && url === '/api/today') return Promise.resolve(jsonResponse(sampleTodayBase))
     return Promise.resolve(handler ? handler() : jsonResponse({ ok: true }))
   })
   vi.stubGlobal('fetch', fetchMock)

@@ -4,8 +4,12 @@ from zoneinfo import ZoneInfo
 COLOMBO = ZoneInfo("Asia/Colombo")
 
 
+def now_colombo() -> datetime:
+    return datetime.now(COLOMBO)
+
+
 def today_colombo() -> date:
-    return datetime.now(COLOMBO).date()
+    return now_colombo().date()
 
 
 def week_start(today: date) -> date:
