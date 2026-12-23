@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { Route, Routes } from 'react-router'
 import AppLayout from './components/AppLayout'
 import RequireAuth from './components/RequireAuth'
@@ -5,13 +6,14 @@ import PlainLayout from './components/PlainLayout'
 import Focus from './pages/Focus'
 import Login from './pages/Login'
 import NotFound from './pages/NotFound'
-import Progress from './pages/Progress'
 import Settings from './pages/Settings'
 import Setup from './pages/Setup'
 import SubjectDetail from './pages/SubjectDetail'
 import Subjects from './pages/Subjects'
 import Timetable from './pages/Timetable'
 import Today from './pages/Today'
+
+const Progress = lazy(() => import('./pages/Progress'))
 
 export default function App() {
   return (
@@ -29,7 +31,11 @@ export default function App() {
           <Route path="/timetable" element={<Timetable />} />
           <Route path="/subjects" element={<Subjects />} />
           <Route path="/subjects/:id" element={<SubjectDetail />} />
-          <Route path="/progress" element={<Progress />} />
+          <Route path="/progress" element={
+              <Suspense fallback={null}>
+                <Progress />
+              </Suspense>
+            } />
           <Route path="/settings" element={<Settings />} />
           <Route path="*" element={<NotFound />} />
         </Route>

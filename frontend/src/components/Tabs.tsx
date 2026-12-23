@@ -38,7 +38,7 @@ export function Tabs<Id extends string>({ label, tabs, active, onChange, name }:
       role="tablist"
       aria-label={label}
       onKeyDown={onKeyDown}
-      className="flex gap-1 rounded-2xl border border-line bg-white p-1"
+      className="flex gap-1 overflow-x-auto rounded-2xl border border-line bg-white p-1"
     >
       {tabs.map((tab) => {
         const selected = tab.id === active
