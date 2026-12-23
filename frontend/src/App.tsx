@@ -5,6 +5,7 @@ import RequireAuth from './components/RequireAuth'
 import PlainLayout from './components/PlainLayout'
 import Focus from './pages/Focus'
 import Login from './pages/Login'
+import Privacy from './pages/Privacy'
 import NotFound from './pages/NotFound'
 import Settings from './pages/Settings'
 import Setup from './pages/Setup'
@@ -20,6 +21,7 @@ export default function App() {
     <Routes>
       <Route element={<PlainLayout />}>
         <Route path="/login" element={<Login />} />
+        <Route path="/privacy" element={<Privacy />} />
       </Route>
       <Route element={<RequireAuth />}>
         <Route element={<PlainLayout />}>

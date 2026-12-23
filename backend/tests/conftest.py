@@ -7,12 +7,20 @@ from sqlalchemy.orm import Session
 from app.config import Settings, settings
 from app.main import create_app
 from app.models import Base
+from app.ratelimit import reset_rate_limit
 
 STRONG_SECRET = "x" * 48
 
 
 def make_settings(**values) -> Settings:
     return Settings(_env_file=None, **values)
+
+
+@pytest.fixture(autouse=True)
+def clean_rate_limit():
+    reset_rate_limit()
+    yield
+    reset_rate_limit()
 
 
 @pytest.fixture
