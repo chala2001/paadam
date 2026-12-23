@@ -1,0 +1,26 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #16245C;
+  --color-text: #1D2440;
+  --color-muted: #56607F;
+  --color-marigold: #FFC93C;
+  --color-nav: #FFE59A;
+  --color-blue: #2F4BB8;
+  --color-sky: #C9D8FA;
+  --color-pale: #E3EAFA;
+  --color-line: #D5E0F2;
+  --color-ground: #EEF3FB;
+  --font-heading: "Gabarito", sans-serif;
+  --font-body: "Figtree", "Noto Sans Sinhala", sans-serif;
+}
+
+@layer base {
+  body {
+    @apply font-body bg-ground text-text;
+  }
+
+  h1, h2, h3, h4 {
+    @apply font-heading;
+  }
+}
