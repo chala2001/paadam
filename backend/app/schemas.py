@@ -298,5 +298,25 @@ class SessionOut(BaseModel):
     minutes: int
 
 
+class PhoneApp(BaseModel):
+    app: str
+    minutes: int
+
+
+class PhoneDay(BaseModel):
+    day: date
+    limit: int
+    total: int
+    apps: list[PhoneApp]
+
+
+class PhoneSet(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    day: date
+    app: str = Field(min_length=1, max_length=30)
+    minutes: int = Field(ge=0, le=1440)
+
+
 class SlotCheckBody(BaseModel):
     done: bool
