@@ -1,0 +1,34 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.number) || 'deploy-production' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    uses: ./.github/workflows/deploy-backend.yml
+    with:
+      # Tests only until the cloud setup in docs/DEPLOY.md is done
+      deploy: ${{ github.event_name != 'pull_request' && vars.GCP_PROJECT_ID != '' }}
+    secrets: inherit
+    permissions:
+      contents: read
+      id-token: write
+
+  frontend:
+    needs: backend
+    uses: ./.github/workflows/deploy-frontend.yml
+    with:
+      # Tests only until the cloud setup in docs/DEPLOY.md is done
+      deploy: ${{ github.event_name != 'pull_request' && vars.GCP_PROJECT_ID != '' }}
+    secrets: inherit
