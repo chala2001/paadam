@@ -85,6 +85,8 @@ pg_restore --no-owner --dbname "$RESTORE_DATABASE_URL" paadam-2026-01-01.dump
 
 ## 6. Release order
 
+After setup, the pipeline in `docs/DEPLOY.md` runs steps 1, 3 and 4 on each merge to main.
+
 1. Run the tests.
 2. Take a backup if there is a migration.
 3. Run the migration. It must also work with the old backend.
