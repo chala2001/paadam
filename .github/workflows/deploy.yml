@@ -18,7 +18,8 @@ jobs:
   backend:
     uses: ./.github/workflows/deploy-backend.yml
     with:
-      deploy: ${{ github.event_name != 'pull_request' }}
+      # Tests only until the cloud setup in docs/DEPLOY.md is done
+      deploy: ${{ github.event_name != 'pull_request' && vars.GCP_PROJECT_ID != '' }}
     secrets: inherit
     permissions:
       contents: read
@@ -28,5 +29,6 @@ jobs:
     needs: backend
     uses: ./.github/workflows/deploy-frontend.yml
     with:
-      deploy: ${{ github.event_name != 'pull_request' }}
+      # Tests only until the cloud setup in docs/DEPLOY.md is done
+      deploy: ${{ github.event_name != 'pull_request' && vars.GCP_PROJECT_ID != '' }}
     secrets: inherit

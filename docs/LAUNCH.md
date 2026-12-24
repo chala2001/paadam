@@ -38,17 +38,16 @@ Check by hand:
 Where the client ID goes (it is public, not a secret):
 
 - `GOOGLE_CLIENT_ID` on Cloud Run
-- `VITE_GOOGLE_CLIENT_ID` in Cloudflare Pages
+- `GOOGLE_CLIENT_ID` GitHub variable, which the pipeline uses as `VITE_GOOGLE_CLIENT_ID` when it builds the frontend
 
 ## 3. Cloudflare Pages settings
 
-| Setting | Value |
-|---|---|
-| Root directory | `frontend` |
-| Build command | `npm run build` |
-| Output directory | `dist` |
-| `VITE_GOOGLE_CLIENT_ID` | the Google client ID |
-| `API_ORIGIN` | `https://<service>.run.app` |
+The Pages project is a Direct Upload project. The pipeline builds the frontend and uploads `frontend/dist`, so there is no Git connection and no build settings in Pages. Setup is in step 6 of `docs/DEPLOY.md`.
+
+| Where | Setting | Value |
+|---|---|---|
+| Pages project, Production variables | `API_ORIGIN` | `https://<service>.run.app` |
+| GitHub variable | `GOOGLE_CLIENT_ID` | the Google client ID |
 
 - Do not add a `404.html`. Pages then sends every path to React, so a refresh on `/timetable` works.
 - The `/api` proxy is `frontend/functions/api/[[path]].ts`. Pages picks it up by itself.

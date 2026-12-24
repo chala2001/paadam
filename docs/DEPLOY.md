@@ -24,6 +24,8 @@ When a PR is merged (a push to main) it runs:
 
 If a step fails, the steps after it do not run. It can also be started by hand from the Actions tab.
 
+Until the `GCP_PROJECT_ID` variable is set (step 7 below), a merge runs the tests only and skips steps 3 to 5.
+
 ## One time setup
 
 Do these once, in this order. Use a bash shell (Git Bash or Cloud Shell on Windows).
