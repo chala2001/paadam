@@ -16,7 +16,7 @@ Done in code (keep the tests passing):
 
 Check by hand:
 
-- [ ] No tokens, cookies, emails or notes in the logs (read the Cloud Run logs after a test login)
+- [ ] No tokens, cookies, emails or notes in the logs (read the Render logs after a test login)
 - [ ] Two-step verification on the Google account
 - [ ] Two-step verification on the Cloudflare account
 - [ ] Two-step verification on the Neon account
@@ -37,16 +37,16 @@ Check by hand:
 
 Where the client ID goes (it is public, not a secret):
 
-- `GOOGLE_CLIENT_ID` on Cloud Run
+- `GOOGLE_CLIENT_ID` on Render
 - `GOOGLE_CLIENT_ID` GitHub variable, which the pipeline uses as `VITE_GOOGLE_CLIENT_ID` when it builds the frontend
 
 ## 3. Cloudflare Pages settings
 
-The Pages project is a Direct Upload project. The pipeline builds the frontend and uploads `frontend/dist`, so there is no Git connection and no build settings in Pages. Setup is in step 6 of `docs/DEPLOY.md`.
+The Pages project is a Direct Upload project. The pipeline builds the frontend and uploads `frontend/dist`, so there is no Git connection and no build settings in Pages. Setup is in step 5 of `docs/DEPLOY.md`.
 
 | Where | Setting | Value |
 |---|---|---|
-| Pages project, Production variables | `API_ORIGIN` | `https://<service>.run.app` |
+| Pages project, Production variables | `API_ORIGIN` | `https://paadam-api.onrender.com` |
 | GitHub variable | `GOOGLE_CLIENT_ID` | the Google client ID |
 
 - Do not add a `404.html`. Pages then sends every path to React, so a refresh on `/timetable` works.
