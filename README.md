@@ -17,8 +17,8 @@ A study tracker for Sri Lankan students in Grades 10 to 13, preparing for O/L an
 |---|---|
 | Frontend | React, TypeScript, Vite, Tailwind CSS, TanStack Query, React Router |
 | Backend | Python 3.13, FastAPI, SQLAlchemy 2, Alembic |
-| Database | PostgreSQL 17 on Neon |
-| Hosting | Cloudflare Pages for the frontend, Render for the backend, Neon for the database |
+| Database | PostgreSQL 17 |
+| Hosting | Cloudflare Pages for the frontend, Render for the backend, a PostgreSQL cloud service for the database |
 | CI/CD | GitHub Actions |
 | Tests | pytest, Vitest |
 
@@ -30,17 +30,17 @@ flowchart LR
   user -. sign in .-> google[Google Sign-In]
   pages -->|/api| api[Render<br/>FastAPI]
   api -. verify token .-> google
-  api --> db[(Neon<br/>PostgreSQL 17)]
+  api --> db[(PostgreSQL 17<br/>cloud service)]
   gh[GitHub main] -->|Actions: migrate| db
   gh -->|Actions: test, deploy| api
   gh -->|Actions: test, build, deploy| pages
 ```
 
-All parts are on free plans. Render and Neon run in Singapore, Pages serves from the Cloudflare edge. The browser only talks to Pages, so the session cookie stays first party. Details in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+All parts are on free plans. Render and the database run in Singapore, Pages serves from the Cloudflare edge. The browser only talks to Pages, so the session cookie stays first party. Details in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Deployment
 
-A PR to main runs the tests. A merge to main runs tests, then the Neon migration, then the Render deploy, then the Pages deploy. A failed step stops the rest. Setup and status are in [docs/DEPLOY.md](docs/DEPLOY.md).
+A PR to main runs the tests. A merge to main runs tests, then the database migration, then the Render deploy, then the Pages deploy. A failed step stops the rest. Setup and status are in [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ## Project structure
 
@@ -65,14 +65,14 @@ cd backend
 python -m venv .venv
 source .venv/bin/activate     # Windows: .venv\Scripts\activate
 pip install -r requirements.txt -r requirements-dev.txt
-cp .env.example .env          # then set SESSION_SECRET
+cp .env.example .env          # then set SESSION_SECRET and GOOGLE_CLIENT_ID
 alembic upgrade head
 uvicorn main:app --reload
 
 # Frontend, in a second terminal
 cd frontend
 npm install
-cp .env.example .env.local
+cp .env.example .env.local    # then set VITE_GOOGLE_CLIENT_ID
 npm run dev
 ```
 
