@@ -1,11 +1,24 @@
+import { useEffect } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router'
 import { isNotActive, useMe } from '../api/auth'
+import Landing from '../pages/Landing'
 import { text } from '../text'
 import WakingUp from './WakingUp'
+
+const SIGNED_IN_KEY = 'paadam.signedIn'
 
 export default function RequireAuth() {
   const me = useMe()
   const { pathname } = useLocation()
+  const onHome = pathname === '/'
+
+  useEffect(() => {
+    if (me.data) localStorage.setItem(SIGNED_IN_KEY, '1')
+    else if (me.data === null) localStorage.removeItem(SIGNED_IN_KEY)
+  }, [me.data])
+
+  if (onHome && me.isPending && !localStorage.getItem(SIGNED_IN_KEY)) return <Landing />
+  if (onHome && me.data === null) return <Landing />
 
   if (me.isPending) {
     return (

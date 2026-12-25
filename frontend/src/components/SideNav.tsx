@@ -1,5 +1,6 @@
 import { NavLink } from 'react-router'
 import { APP_NAME } from '../config'
+import LogoMark from './LogoMark'
 import { text } from '../text'
 import { linkFocus, navItems } from './navItems'
 
@@ -9,7 +10,10 @@ export default function SideNav() {
       aria-label={text.nav.main}
       className="hidden w-[220px] shrink-0 flex-col gap-4 border-r border-line bg-white p-4 lg:flex"
     >
-      <p className="font-heading text-2xl font-bold text-ink">{APP_NAME}</p>
+      <p className="flex items-center gap-2 font-heading text-2xl font-bold text-ink">
+        <LogoMark size={32} />
+        {APP_NAME}
+      </p>
       <ul className="flex flex-col gap-1">
         {navItems.map((item) => (
           <li key={item.to}>
