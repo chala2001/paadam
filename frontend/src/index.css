@@ -24,3 +24,41 @@
     @apply font-heading;
   }
 }
+
+@keyframes demo-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes demo-pop {
+  0% { opacity: 0; transform: scale(0.6); }
+  70% { opacity: 1; transform: scale(1.1); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes demo-grow {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+
+@keyframes demo-ring {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: 60; }
+}
+
+@keyframes demo-progress {
+  from { width: 0; }
+  to { width: 100%; }
+}
+
+@layer utilities {
+  .demo-in { animation: demo-in 0.5s ease both; }
+  .demo-pop { animation: demo-pop 0.45s ease both; }
+  .demo-grow { animation: demo-grow 0.8s ease both; transform-origin: bottom; }
+  .demo-ring { animation: demo-ring 3.2s linear both; }
+  .demo-progress { animation: demo-progress 3.6s linear both; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .demo-in, .demo-pop, .demo-grow, .demo-ring, .demo-progress { animation: none; }
+}

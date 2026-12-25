@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
+import AppDemo from '../components/AppDemo'
 import HelpAssistant from '../components/HelpAssistant'
 import LogoMark from '../components/LogoMark'
 import {
   ArrowIcon,
-  CheckIcon,
   FocusIcon,
   PhoneIcon,
   ProgressIcon,
@@ -61,45 +61,6 @@ function SectionHeading({ id, title, line }: { id: string; title: string; line?:
   )
 }
 
-function TodayPreview() {
-  const p = t.preview
-  return (
-    <figure aria-label={p.label} className="mx-auto w-full max-w-[360px] rotate-1 rounded-[28px] bg-white p-4 shadow-2xl">
-      <div className="flex items-center justify-between">
-        <p className="font-heading text-lg font-bold text-ink">{p.hi}</p>
-        <span className="rounded-full bg-pale px-3 py-1 text-sm text-ink">{p.daysLeft}</span>
-      </div>
-      <div className="mt-4 rounded-2xl bg-ink p-4 text-white">
-        <p className="text-sm text-sky">{p.now}</p>
-        <p className="mt-1 font-heading text-2xl font-bold">{p.nowSubject}</p>
-        <p className="text-sm text-sky">{p.nowTime}</p>
-        <span className="mt-3 inline-flex h-10 items-center rounded-xl bg-marigold px-4 font-semibold text-ink">
-          {p.start}
-        </span>
-      </div>
-      <p className="mt-4 font-semibold text-ink">{p.doNext}</p>
-      <ul className="mt-2 flex flex-col gap-2">
-        {p.items.map((item, index) => (
-          <li key={item} className="flex items-center gap-3 rounded-xl bg-ground px-3 py-2 text-text">
-            <span
-              className={`flex size-6 shrink-0 items-center justify-center rounded-md border-2 ${
-                index === 0 ? 'border-ink bg-ink text-white' : 'border-line bg-white'
-              }`}
-            >
-              {index === 0 && <CheckIcon />}
-            </span>
-            <span className={index === 0 ? 'text-muted line-through' : ''}>{item}</span>
-          </li>
-        ))}
-      </ul>
-      <div className="mt-4 flex items-center justify-between rounded-xl bg-nav px-3 py-2 text-ink">
-        <span className="text-sm">{p.studied}</span>
-        <span className="font-semibold">{p.studiedValue}</span>
-      </div>
-    </figure>
-  )
-}
-
 export default function Landing() {
   const navLinks = [
     { href: '#features', label: t.nav.features },
@@ -148,7 +109,7 @@ export default function Landing() {
                 </Link>
               </div>
             </div>
-            <TodayPreview />
+            <AppDemo />
           </div>
         </section>
 
