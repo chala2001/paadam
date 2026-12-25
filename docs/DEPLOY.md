@@ -11,7 +11,7 @@ How production was set up, and how it is deployed. Architecture is in `docs/ARCH
 | 3. Render backend | Done, `https://paadam-api.onrender.com` | 2026-12-24 |
 | 4. Google login client | To do | |
 | 5. Cloudflare Pages | To do | |
-| 6. Pipeline on Render | To do, the backend job still targets Cloud Run | |
+| 6. Pipeline on Render | Done in code, runs after step 7 | 2026-12-25 |
 | 7. GitHub secrets and variables | To do, needs repo admin | |
 
 Update this table when a step is done.
@@ -106,23 +106,44 @@ npx wrangler pages project create paadam --production-branch=main
 | File | Does |
 |---|---|
 | `.github/workflows/deploy.yml` | Runs on PR, merge to main, or by hand. Backend, then frontend |
-| `.github/workflows/deploy-backend.yml` | Tests, Neon migration, backend deploy |
+| `.github/workflows/deploy-backend.yml` | Tests, Neon migration, Render deploy |
 | `.github/workflows/deploy-frontend.yml` | Tests and build, Pages deploy |
 
-On a PR only the tests run. A failed job stops the jobs after it.
+On a PR only the tests run. A failed job stops the jobs after it. Deploy jobs run only when the `DEPLOY_ENABLED` variable is `true`.
 
-Still to change: the backend deploy job uses Cloud Run. It moves to a Render deploy hook, and the deploy switch moves from `GCP_PROJECT_ID` to a Render value. Tracked in #62.
+Backend deploy:
+
+1. POST to the Render deploy hook with `ref` set to the merged commit, so Render deploys exactly what was tested.
+2. Poll the Render API until that deploy is `live`. A failed build fails the job.
+3. Check `API_ORIGIN/api/health`.
+
+Render values, from the `paadam-api` service:
+
+- Deploy hook URL: Settings, Deploy Hook. It is a secret: anyone with it can deploy.
+- API key: Account Settings, API Keys. It can manage the whole Render account.
 
 ## 7. GitHub settings
 
-Repo admin only. Environment `production`:
+Repo admin only. Environment `production`, secrets:
 
 | Secret | Value |
 |---|---|
 | `MIGRATION_DATABASE_URL` | Neon direct string |
+| `RENDER_DEPLOY_HOOK_URL` | from step 6 |
+| `RENDER_API_KEY` | from step 6 |
 | `CLOUDFLARE_API_TOKEN` | from step 5 |
 
-Repository variables: `GOOGLE_CLIENT_ID`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_PAGES_PROJECT`. Render values follow with step 6.
+Repository variables:
+
+| Variable | Value |
+|---|---|
+| `API_ORIGIN` | `https://paadam-api.onrender.com` |
+| `GOOGLE_CLIENT_ID` | from step 4 |
+| `CLOUDFLARE_ACCOUNT_ID` | from step 5 |
+| `CLOUDFLARE_PAGES_PROJECT` | Pages project name |
+| `DEPLOY_ENABLED` | `true`, last, once everything above is set |
+
+The Render account belongs to Akash. Send the hook URL and API key to the repo admin privately, never in an issue or chat log.
 
 ## Each release
 

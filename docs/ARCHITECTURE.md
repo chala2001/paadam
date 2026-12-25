@@ -35,6 +35,8 @@ The browser only talks to `pages.dev`. The proxy keeps the API on the same origi
 | `GOOGLE_CLIENT_ID` | Render env, GitHub variable | No |
 | `API_ORIGIN` (`https://paadam-api.onrender.com`) | Pages production variable | No |
 | `MIGRATION_DATABASE_URL` (Neon direct, no `-pooler`) | GitHub `production` secret | Yes |
+| `RENDER_DEPLOY_HOOK_URL`, `RENDER_API_KEY` | GitHub `production` secrets | Yes |
+| `CLOUDFLARE_API_TOKEN` | GitHub `production` secret | Yes |
 
 All strings use the `postgresql+psycopg://` prefix.
 

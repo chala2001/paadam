@@ -17,8 +17,9 @@ A study tracker for Sri Lankan students in Grades 10 to 13, preparing for O/L an
 |---|---|
 | Frontend | React, TypeScript, Vite, Tailwind CSS, TanStack Query, React Router |
 | Backend | Python 3.13, FastAPI, SQLAlchemy 2, Alembic |
-| Database | PostgreSQL 17 |
-| Hosting | Cloudflare Pages for the frontend, Google Cloud Run for the backend |
+| Database | PostgreSQL 17 on Neon |
+| Hosting | Cloudflare Pages for the frontend, Render for the backend, Neon for the database |
+| CI/CD | GitHub Actions |
 | Tests | pytest, Vitest |
 
 ## Architecture
@@ -27,12 +28,19 @@ A study tracker for Sri Lankan students in Grades 10 to 13, preparing for O/L an
 flowchart LR
   user[Browser] --> pages[Cloudflare Pages<br/>React app and /api proxy]
   user -. sign in .-> google[Google Sign-In]
-  pages -->|/api| api[Cloud Run<br/>FastAPI]
+  pages -->|/api| api[Render<br/>FastAPI]
   api -. verify token .-> google
-  api --> db[(PostgreSQL<br/>cloud service)]
-  gh[GitHub main] -->|Actions: test, migrate, deploy| api
+  api --> db[(Neon<br/>PostgreSQL 17)]
+  gh[GitHub main] -->|Actions: migrate| db
+  gh -->|Actions: test, deploy| api
   gh -->|Actions: test, build, deploy| pages
 ```
+
+All parts are on free plans. Render and Neon run in Singapore, Pages serves from the Cloudflare edge. The browser only talks to Pages, so the session cookie stays first party. Details in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Deployment
+
+A PR to main runs the tests. A merge to main runs tests, then the Neon migration, then the Render deploy, then the Pages deploy. A failed step stops the rest. Setup and status are in [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ## Project structure
 
@@ -80,6 +88,8 @@ Open http://localhost:5173. The full steps, with Windows commands, are in [docs/
 ## Documentation
 
 - [Local setup](docs/LOCAL_SETUP.md)
+- [Architecture](docs/ARCHITECTURE.md): parts, configuration, migrations
+- [Deploy](docs/DEPLOY.md): production setup, status and pipeline
 - [Launch checklist](docs/LAUNCH.md): security list, Google login setup, backups and release order
 
 ## Security
