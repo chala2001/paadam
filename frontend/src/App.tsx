@@ -19,8 +19,8 @@ const Progress = lazy(() => import('./pages/Progress'))
 export default function App() {
   return (
     <Routes>
+      <Route path="/login" element={<Login />} />
       <Route element={<PlainLayout />}>
-        <Route path="/login" element={<Login />} />
         <Route path="/privacy" element={<Privacy />} />
       </Route>
       <Route element={<RequireAuth />}>

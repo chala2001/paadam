@@ -30,13 +30,21 @@ describe('Login', () => {
   })
 
   it('hides the test buttons when test login is off', async () => {
+    vi.stubEnv('VITE_GOOGLE_CLIENT_ID', '')
     stubApi({
       '/api/me': loggedOut,
       '/api/config': () => jsonResponse({ ...sampleConfig, test_login: false }),
     })
     renderApp('/login')
     expect(await screen.findByText('Login is not set up yet.')).toBeInTheDocument()
-    expect(screen.queryByRole('button')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Test student/ })).not.toBeInTheDocument()
+  })
+
+  it('links to WhatsApp for students without access', async () => {
+    stubApi({ '/api/me': loggedOut, '/api/config': () => jsonResponse(sampleConfig) })
+    renderApp('/login')
+    const link = await screen.findByRole('link', { name: 'Get access on WhatsApp' })
+    expect(link.getAttribute('href')).toContain('https://wa.me/94785104489')
   })
 
   it('posts the chosen student with the request header', async () => {
