@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { Outlet, useLocation } from 'react-router'
 import { saveSession } from '../api/sessions'
 import { flushPending } from '../pendingSessions'
+import HelpAssistant from './HelpAssistant'
 import NavBar from './NavBar'
 import SideNav from './SideNav'
 import WakingUp from './WakingUp'
@@ -30,6 +31,7 @@ export default function AppLayout() {
         <Outlet />
       </main>
       <NavBar />
+      <HelpAssistant raised />
     </div>
   )
 }
