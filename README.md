@@ -89,6 +89,7 @@ Open http://localhost:5173. The full steps, with Windows commands, are in [docs/
 
 - [Local setup](docs/LOCAL_SETUP.md)
 - [Architecture](docs/ARCHITECTURE.md): parts, configuration, migrations
+- [Login and data](docs/AUTH.md): login flow, session cookie, CSRF and tables
 - [Deploy](docs/DEPLOY.md): production setup, status and pipeline
 - [Launch checklist](docs/LAUNCH.md): security list, Google login setup, backups and release order
 
