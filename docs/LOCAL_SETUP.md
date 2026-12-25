@@ -1,6 +1,6 @@
 # Local setup
 
-Development runs on your own machine. Production (Neon, Cloud Run, Cloudflare Pages) is set up separately.
+Development runs on your own machine. Production (Neon, Render, Cloudflare Pages) is set up separately, see `docs/DEPLOY.md`.
 
 | Part | Runs as |
 |---|---|
