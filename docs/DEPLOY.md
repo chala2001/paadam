@@ -99,7 +99,7 @@ npx wrangler pages project create paadam --production-branch=main
 1. Settings, Variables, Production: `API_ORIGIN` = `https://paadam-api.onrender.com`.
 2. API token with Account, Cloudflare Pages, Edit.
 3. Note the Account ID.
-4. Add `https://<project>.pages.dev` to the Google client's JavaScript origins.
+4. Add the site address to the Google client's JavaScript origins. Ours is `https://paadam-47a.pages.dev` because `paadam.pages.dev` was taken.
 
 ## 6. Pipeline
 
@@ -140,10 +140,11 @@ Repository variables:
 | `API_ORIGIN` | `https://paadam-api.onrender.com` |
 | `GOOGLE_CLIENT_ID` | from step 4 |
 | `CLOUDFLARE_ACCOUNT_ID` | from step 5 |
-| `CLOUDFLARE_PAGES_PROJECT` | Pages project name |
+| `CLOUDFLARE_PAGES_PROJECT` | `paadam` |
+| `PAGES_URL` | `https://paadam-47a.pages.dev` |
 | `DEPLOY_ENABLED` | `true`, last, once everything above is set |
 
-The Render account belongs to Akash. Send the hook URL and API key to the repo admin privately, never in an issue or chat log.
+Secrets: `MIGRATION_DATABASE_URL` (Neon direct), `RENDER_DEPLOY_HOOK_URL`, `RENDER_API_KEY`, `CLOUDFLARE_API_TOKEN`. Set them with `gh secret set NAME`, never in an issue or chat log.
 
 ## When it fails
 
