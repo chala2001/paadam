@@ -9,7 +9,7 @@ How production was set up, and how it is deployed. Architecture is in `docs/ARCH
 | 1. Neon project | Done | 2026-12-24 |
 | 2. Migrations on Neon | Done, at `51b32deeb8b8` | 2026-12-24 |
 | 3. Render backend | Done, `https://paadam-api.onrender.com` | 2026-12-24 |
-| 4. Google login client | To do | |
+| 4. Google login client | Client done, Render value to do | 2026-12-25 |
 | 5. Cloudflare Pages | To do | |
 | 6. Pipeline on Render | Done in code, runs after step 7 | 2026-12-25 |
 | 7. GitHub secrets and variables | To do, needs repo admin | |
@@ -78,7 +78,7 @@ curl https://paadam-api.onrender.com/api/config   # "test_login":false
 
 ## 4. Google login client
 
-Google Cloud project `paadam`, no billing needed.
+Google Cloud project `Paadam`, no billing needed. Google Cloud needs 2-step verification on the account.
 
 1. Google Auth Platform: app `Paadam`, audience External.
 2. Scopes: `openid`, `email`, `profile` only.
@@ -144,6 +144,14 @@ Repository variables:
 | `DEPLOY_ENABLED` | `true`, last, once everything above is set |
 
 The Render account belongs to Akash. Send the hook URL and API key to the repo admin privately, never in an issue or chat log.
+
+## When it fails
+
+- Tests: fix on a branch and open a new PR. Nothing was deployed.
+- Migrate: nothing was deployed. Read the log, fix, merge again.
+- Render deploy: read the build log on the Render dashboard. The old version stays live. Fix and merge again.
+- Health check: check the Render logs and environment values.
+- Deploy frontend: the backend is already live with the old frontend. Fix and run Deploy again by hand.
 
 ## Each release
 

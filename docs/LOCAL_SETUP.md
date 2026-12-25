@@ -75,7 +75,7 @@ Make a session secret with:
 python -c "import secrets; print(secrets.token_urlsafe(48))"
 ```
 
-`GOOGLE_CLIENT_ID` can stay empty until Google login is added.
+For Google login, put the client ID from the Google Auth Platform in `GOOGLE_CLIENT_ID` (see `docs/DEPLOY.md` step 4). Left empty, only the test login works.
 
 Run:
 
@@ -97,6 +97,8 @@ npm install
 copy .env.example .env.local       # macOS or Linux: cp .env.example .env.local
 ```
 
+Set `VITE_GOOGLE_CLIENT_ID` in `frontend/.env.local` to the same client ID.
+
 Run:
 
 ```bash
@@ -105,6 +107,15 @@ npm run dev
 ```
 
 Open http://localhost:5173.
+
+To log in with Google, add your Gmail to the allowed list:
+
+```bash
+cd backend
+python -m scripts.students add you@gmail.com
+```
+
+The Gmail must also be a test user in the Google Auth Platform.
 
 ## 4. Tests
 
