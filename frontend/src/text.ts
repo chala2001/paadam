@@ -22,7 +22,7 @@ export const text = {
     points: ['Your plan for today in one place', 'A weekly timetable that repeats', 'Focus timer and progress graphs'],
   },
   landing: {
-    nav: { features: 'Features', how: 'How it works', about: 'About', faq: 'FAQ' },
+    nav: { features: 'Features', demo: 'Demo', how: 'How it works', about: 'About', faq: 'FAQ' },
     login: 'Log in',
     openApp: 'Open Paadam',
     badge: 'For Grade 10 to 13, O/L and A/L',
@@ -66,6 +66,9 @@ export const text = {
       goal: 'Goal 21 h',
       subjects: ['Physics', 'Chemistry', 'Maths'],
     },
+    demoHeading: 'See Paadam in action',
+    demoLine: 'Follow Sunil, an A/L student, through the whole app in a few minutes.',
+    demoVideoLabel: 'Paadam demo video',
     featuresHeading: 'Everything for your study day',
     featuresLine: 'Simple pages that tell you what to do, without noise.',
     features: [
