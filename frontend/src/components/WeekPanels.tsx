@@ -51,10 +51,10 @@ export default function WeekPanels({ hours, phone, studyMore }: Props) {
         {studyMore && (
           <Link
             to={`/subjects/${studyMore.subject_id}`}
-            className={`flex flex-col gap-1 rounded-2xl bg-marigold p-4 text-ink ${focusClass}`}
+            className={`flex min-w-0 flex-col gap-1 rounded-2xl bg-marigold p-4 text-ink ${focusClass}`}
           >
             <span className="text-sm">{text.progress.studyMore}</span>
-            <span className="text-2xl font-bold">{studyMore.name}</span>
+            <span className="text-2xl font-bold [overflow-wrap:anywhere]">{studyMore.name}</span>
             <span className="text-sm">
               {studyMore.week_minutes < 60 ? text.progress.studyLowBoth : text.progress.studyLowest}
             </span>
