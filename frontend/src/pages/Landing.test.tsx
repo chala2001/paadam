@@ -15,6 +15,8 @@ describe('Landing', () => {
     renderApp('/')
     expect(await screen.findByRole('heading', { level: 1, name: 'Know what to study next' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'How it works' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'See Paadam in action' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Paadam demo video')).toHaveAttribute('src', '/demo/paadam-demo.mp4')
     expect(screen.getAllByRole('link', { name: 'Log in' })[0]).toHaveAttribute('href', '/login')
     const whatsapp = screen.getAllByRole('link', { name: 'Chat on WhatsApp' })[0]
     expect(whatsapp.getAttribute('href')).toContain('https://wa.me/94785104489')

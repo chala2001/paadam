@@ -64,6 +64,7 @@ function SectionHeading({ id, title, line }: { id: string; title: string; line?:
 export default function Landing() {
   const navLinks = [
     { href: '#features', label: t.nav.features },
+    { href: '#demo', label: t.nav.demo },
     { href: '#how', label: t.nav.how },
     { href: '#about', label: t.nav.about },
     { href: '#faq', label: t.nav.faq },
@@ -126,6 +127,24 @@ export default function Landing() {
               </li>
             ))}
           </ul>
+        </section>
+
+        <section aria-labelledby="demo" className="scroll-mt-16 bg-ink px-4 py-16 lg:py-24">
+          <div className="mx-auto max-w-[640px] text-center">
+            <h2 id="demo" className="text-3xl font-bold text-white lg:text-4xl">
+              {t.demoHeading}
+            </h2>
+            <p className="mt-3 text-lg text-sky">{t.demoLine}</p>
+          </div>
+          <video
+            className="mx-auto mt-10 block aspect-[9/16] w-full max-w-[360px] rounded-3xl bg-ink shadow-2xl"
+            src="/demo/paadam-demo.mp4"
+            poster="/demo/paadam-demo-poster.jpg"
+            controls
+            playsInline
+            preload="none"
+            aria-label={t.demoVideoLabel}
+          />
         </section>
 
         <section aria-labelledby="how" className="scroll-mt-16 bg-pale px-4 py-16 lg:py-24">
