@@ -28,7 +28,7 @@ export default function Login() {
   const notActive = isNotActive(login.error) || isNotActive(google.error) || isNotActive(me.error)
 
   return (
-    <div className="flex min-h-screen flex-col bg-ground lg:flex-row">
+    <div className="flex min-h-dvh flex-col bg-ground lg:flex-row">
       <section className="bg-marigold px-5 pt-5 pb-8 lg:flex lg:w-1/2 lg:flex-col lg:justify-between lg:p-12">
         <Link to="/" className={`inline-flex items-center gap-2 rounded font-heading text-xl font-bold text-ink ${focusRing}`}>
           <LogoMark />

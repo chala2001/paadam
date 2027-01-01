@@ -24,9 +24,9 @@ export default function AppLayout() {
   }, [queryClient])
 
   return (
-    <div className={`flex min-h-screen overflow-x-hidden ${dark ? 'bg-ink' : ''}`}>
+    <div className={`flex min-h-dvh overflow-x-clip ${dark ? 'bg-ink' : ''}`}>
       <SideNav />
-      <main className="mx-auto w-full max-w-[640px] min-w-0 p-4 pb-24 lg:max-w-[1200px] lg:pb-4">
+      <main className="mx-auto w-full max-w-[640px] min-w-0 p-4 pr-[max(1rem,env(safe-area-inset-right))] pb-[calc(10.5rem+env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] lg:max-w-[1200px] lg:px-4 lg:pb-4">
         <WakingUp />
         <Outlet />
       </main>

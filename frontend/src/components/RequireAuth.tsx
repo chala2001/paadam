@@ -22,7 +22,7 @@ export default function RequireAuth() {
 
   if (me.isPending) {
     return (
-      <main className="mx-auto flex min-h-screen w-full max-w-[640px] flex-col justify-center p-4">
+      <main className="mx-auto flex min-h-dvh w-full max-w-[640px] flex-col justify-center p-4">
         <WakingUp />
         <p role="status" className="text-center text-muted">
           {text.auth.loading}
@@ -33,7 +33,7 @@ export default function RequireAuth() {
   if (isNotActive(me.error)) return <Navigate to="/login" replace />
   if (me.isError) {
     return (
-      <main className="mx-auto flex min-h-screen w-full max-w-[640px] flex-col justify-center p-4">
+      <main className="mx-auto flex min-h-dvh w-full max-w-[640px] flex-col justify-center p-4">
         <p role="alert" className="text-center text-muted">
           {text.health.error}
         </p>
