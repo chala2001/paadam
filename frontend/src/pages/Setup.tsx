@@ -9,7 +9,7 @@ import { text } from '../text'
 import { sameName, setupSchema, type SetupForm } from './setupSchema'
 
 const focusClass = 'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-blue'
-const inputClass = `h-12 w-full rounded-xl border border-line bg-white px-3 text-text ${focusClass}`
+const inputClass = `h-12 w-full min-w-0 appearance-none rounded-xl border border-line bg-white px-3 text-text ${focusClass}`
 const labelClass = 'mb-2 block text-sm font-semibold text-ink'
 
 function suggestionsFor(presets: Presets | undefined, groupName: string | null): PresetSubject[] {

@@ -14,7 +14,7 @@ export default function HelpAssistant({ raised = false }: { raised?: boolean }) 
   const toggleRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
-    endRef.current?.scrollIntoView?.({ block: 'end' })
+    endRef.current?.scrollIntoView?.({ block: 'nearest' })
   }, [messages, open])
 
   useEffect(() => {
@@ -33,14 +33,16 @@ export default function HelpAssistant({ raised = false }: { raised?: boolean }) 
     setMessages((current) => [...current, { from: 'me', body: q }, { from: 'bot', body: a }])
   }
 
-  const bottom = raised ? 'bottom-24 lg:bottom-6' : 'bottom-6'
+  const bottom = raised
+    ? 'bottom-[calc(6rem+env(safe-area-inset-bottom))] lg:bottom-6'
+    : 'bottom-[calc(1.5rem+env(safe-area-inset-bottom))]'
 
   return (
     <div className={`fixed right-4 z-40 flex flex-col items-end gap-3 ${bottom}`}>
       {open && (
         <section
           aria-label={text.help.title}
-          className="flex max-h-[min(560px,calc(100vh-140px))] w-[calc(100vw-32px)] max-w-[360px] flex-col overflow-hidden rounded-3xl border border-line bg-white shadow-xl"
+          className="flex max-h-[min(560px,calc(100dvh-11.5rem-env(safe-area-inset-bottom)))] w-[calc(100vw-32px)] max-w-[360px] flex-col overflow-hidden rounded-3xl border border-line bg-white shadow-xl"
         >
           <header className="flex items-center gap-3 bg-ink px-4 py-3 text-white">
             <span className="flex size-9 items-center justify-center rounded-full bg-marigold text-ink">
