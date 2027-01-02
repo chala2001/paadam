@@ -85,6 +85,10 @@ class User(Base):
     daily_phone_minutes: Mapped[int] = mapped_column(SmallInteger, server_default="60")
     setup_done: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    push_slots: Mapped[bool] = mapped_column(Boolean, server_default=text("true"))
+    push_morning: Mapped[bool] = mapped_column(Boolean, server_default=text("true"))
+    push_evening: Mapped[bool] = mapped_column(Boolean, server_default=text("true"))
+    push_phone: Mapped[bool] = mapped_column(Boolean, server_default=text("true"))
 
 
 class Subject(Base):
@@ -235,3 +239,26 @@ class Mark(Base):
     exam_name: Mapped[str] = mapped_column(String(60))
     taken_on: Mapped[date] = mapped_column(Date)
     mark: Mapped[int] = mapped_column(SmallInteger)
+
+
+class PushSubscription(Base):
+    __tablename__ = "push_subscriptions"
+    __table_args__ = (Index("ix_push_subscriptions_user_id", "user_id"),)
+
+    id: Mapped[int] = identity_pk()
+    user_id: Mapped[int] = user_fk()
+    endpoint: Mapped[str] = mapped_column(Text, unique=True)
+    p256dh: Mapped[str] = mapped_column(Text)
+    auth: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class PushSent(Base):
+    __tablename__ = "push_sent"
+
+    user_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    kind: Mapped[str] = mapped_column(Text, primary_key=True)
+    ref: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=False)
+    day: Mapped[date] = mapped_column(Date, primary_key=True)

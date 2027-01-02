@@ -80,4 +80,8 @@ def build_me(user: User, allowed: AllowedEmail | None) -> Me:
         daily_phone_minutes=user.daily_phone_minutes,
         setup_done=user.setup_done,
         access_ends_on=allowed.expires_on if allowed else None,
+        push_slots=user.push_slots,
+        push_morning=user.push_morning,
+        push_evening=user.push_evening,
+        push_phone=user.push_phone,
     )

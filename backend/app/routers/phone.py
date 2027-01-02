@@ -1,15 +1,17 @@
 from datetime import date, timedelta
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, BackgroundTasks, Depends
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app import dates
-from app.auth import current_user
+from app.auth import current_user, get_settings
+from app.config import Settings
 from app.db import get_db
 from app.errors import ApiError
 from app.models import PhoneLog, User
 from app.schemas import PhoneApp, PhoneDay, PhoneSet
+from app.services.push import send_phone_limit
 
 router = APIRouter()
 
@@ -47,7 +49,13 @@ def get_phone(
 
 
 @router.put("/phone")
-def set_phone(body: PhoneSet, user: User = Depends(current_user), db: Session = Depends(get_db)) -> PhoneDay:
+def set_phone(
+    body: PhoneSet,
+    background: BackgroundTasks,
+    user: User = Depends(current_user),
+    db: Session = Depends(get_db),
+    settings: Settings = Depends(get_settings),
+) -> PhoneDay:
     today = dates.today_colombo()
     if body.day > today or body.day < today - timedelta(days=MAX_DAYS_BACK):
         raise ApiError(422, "INVALID", "Day must be today or up to 7 days before.")
@@ -57,10 +65,17 @@ def set_phone(body: PhoneSet, user: User = Depends(current_user), db: Session = 
         select(PhoneLog).where(PhoneLog.user_id == user.id, PhoneLog.day == body.day).order_by(PhoneLog.app)
     ).all()
     row = next((r for r in logs if r.app.lower() == key), None)
+    before = sum(r.minutes for r in logs)
+    after = before - (row.minutes if row is not None else 0) + body.minutes
     if row is not None:
         row.minutes = body.minutes
     else:
         name = next((n for n in DEFAULT_APPS if n.lower() == key), body.app)
         db.add(PhoneLog(user_id=user.id, day=body.day, app=name, minutes=body.minutes))
     db.commit()
-    return phone_day(db, user, body.day)
+    result = phone_day(db, user, body.day)
+    limit = user.daily_phone_minutes
+    if settings.push_enabled and user.push_phone and body.day == today and before <= limit < after:
+        db.commit()
+        background.add_task(send_phone_limit, db.get_bind(), settings, user.id, today, after - limit)
+    return result
