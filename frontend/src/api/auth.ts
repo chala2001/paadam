@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { forgetDevice } from '../push'
 import { ApiError, apiGet, apiSend } from './client'
 
 export type Me = {
@@ -12,11 +13,16 @@ export type Me = {
   daily_phone_minutes: number
   setup_done: boolean
   access_ends_on: string | null
+  push_slots: boolean
+  push_morning: boolean
+  push_evening: boolean
+  push_phone: boolean
 }
 
 export type AppConfig = {
   contact_text: string
   test_login: boolean
+  push_key: string
 }
 
 export function useConfig() {
@@ -61,13 +67,27 @@ export function useGoogleSignIn() {
 export function useLogout() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: () => apiSend<void>('POST', '/api/auth/logout'),
+    mutationFn: async () => {
+      await forgetDevice()
+      return apiSend<void>('POST', '/api/auth/logout')
+    },
     onSuccess: () => queryClient.setQueryData(['me'], null),
   })
 }
 
 export type MeChanges = Partial<
-  Pick<Me, 'grade' | 'exam_date' | 'my_words' | 'daily_study_minutes' | 'daily_phone_minutes'>
+  Pick<
+    Me,
+    | 'grade'
+    | 'exam_date'
+    | 'my_words'
+    | 'daily_study_minutes'
+    | 'daily_phone_minutes'
+    | 'push_slots'
+    | 'push_morning'
+    | 'push_evening'
+    | 'push_phone'
+  >
 >
 
 export function useUpdateMe() {
@@ -85,7 +105,10 @@ export function useUpdateMe() {
 export function useDeleteMe() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: () => apiSend<void>('DELETE', '/api/me', { confirm: 'DELETE' }),
+    mutationFn: async () => {
+      await apiSend<void>('DELETE', '/api/me', { confirm: 'DELETE' })
+      await forgetDevice()
+    },
     onSuccess: () => queryClient.clear(),
   })
 }

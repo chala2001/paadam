@@ -5,6 +5,7 @@ import { Link, useNavigate } from 'react-router'
 import { useDeleteMe, useLogout, useMe, useUpdateMe, type Me, type MeChanges } from '../api/auth'
 import GradePicker from '../components/GradePicker'
 import Panel from '../components/Panel'
+import RemindersPanel from '../components/RemindersPanel'
 import { focusClass, inputClass, labelClass, primaryButton, secondaryButton } from '../components/styles'
 import { text } from '../text'
 import { formatDate, formatHours } from '../time'
@@ -203,6 +204,7 @@ export default function Settings() {
       <div className="grid items-start gap-4 lg:grid-cols-2">
         {me && <SettingsFormPanel key={me.id} me={me} />}
         <div className="flex flex-col gap-4">
+          {me && <RemindersPanel me={me} />}
           <Panel>
             <h2 className="text-lg font-bold text-ink">{t.access}</h2>
             <p className="mt-2 text-text">
