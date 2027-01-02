@@ -7,3 +7,4 @@ pydantic-settings==2.16.4
 PyJWT==2.15.1
 google-auth==2.63.7
 requests==2.34.2
+pywebpush==2.5.0

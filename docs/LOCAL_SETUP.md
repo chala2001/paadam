@@ -67,6 +67,17 @@ TEST_DATABASE_URL=postgresql+psycopg://paadam:paadam@localhost:5432/paadam_test
 GOOGLE_CLIENT_ID=
 SESSION_SECRET=
 CONTACT_TEXT=Contact us to get access.
+VAPID_PUBLIC_KEY=
+VAPID_PRIVATE_KEY=
+VAPID_SUBJECT=
+CRON_SECRET=
+```
+
+The last four are only for reminders. Empty means push is off. Make the VAPID keys with:
+
+```bash
+cd backend
+python -m scripts.vapid
 ```
 
 Make a session secret with:

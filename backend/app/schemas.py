@@ -1,8 +1,9 @@
+import re
 from datetime import date, datetime
 from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class Me(BaseModel):
@@ -16,6 +17,10 @@ class Me(BaseModel):
     daily_phone_minutes: int
     setup_done: bool
     access_ends_on: date | None
+    push_slots: bool
+    push_morning: bool
+    push_evening: bool
+    push_phone: bool
 
 
 class MeUpdate(BaseModel):
@@ -26,6 +31,37 @@ class MeUpdate(BaseModel):
     my_words: str | None = Field(default=None, max_length=160)
     daily_study_minutes: int | None = Field(default=None, ge=15, le=900)
     daily_phone_minutes: int | None = Field(default=None, ge=0, le=900)
+    push_slots: bool | None = None
+    push_morning: bool | None = None
+    push_evening: bool | None = None
+    push_phone: bool | None = None
+
+
+# The server posts to this address, so IP addresses and local names are refused
+PUSH_ENDPOINT = re.compile(r"https://(?P<host>(?:[a-z0-9-]+\.)+[a-z][a-z0-9-]*)(?::443)?/[!-~]*", re.IGNORECASE)
+PRIVATE_SUFFIXES = (".local", ".localhost", ".internal", ".lan", ".home.arpa")
+
+
+class PushKeys(BaseModel):
+    p256dh: str = Field(min_length=1, max_length=200)
+    auth: str = Field(min_length=1, max_length=100)
+
+
+class PushSubscriptionBody(BaseModel):
+    endpoint: str = Field(max_length=1000)
+    keys: PushKeys
+
+    @field_validator("endpoint")
+    @classmethod
+    def public_https(cls, value: str) -> str:
+        match = PUSH_ENDPOINT.fullmatch(value)
+        if not match or match["host"].lower().endswith(PRIVATE_SUFFIXES):
+            raise ValueError("Not a push service address")
+        return value
+
+
+class PushUnsubscribeBody(BaseModel):
+    endpoint: str = Field(min_length=1, max_length=1000)
 
 
 class DeleteMeBody(BaseModel):

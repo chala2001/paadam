@@ -17,6 +17,10 @@ export const sampleMe: Me = {
   daily_phone_minutes: 60,
   setup_done: true,
   access_ends_on: null,
+  push_slots: true,
+  push_morning: true,
+  push_evening: true,
+  push_phone: true,
 }
 
 export const sampleTodayBase: Today = {
@@ -35,7 +39,7 @@ export const sampleTodayBase: Today = {
   slots: [],
 }
 
-export const sampleConfig = { contact_text: 'Contact us to get access.', test_login: true }
+export const sampleConfig = { contact_text: 'Contact us to get access.', test_login: true, push_key: '' }
 
 export function jsonResponse(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status })
@@ -64,4 +68,40 @@ export function renderApp(path: string) {
       </MemoryRouter>
     </QueryClientProvider>,
   )
+}
+
+export function stubPush({ permission = 'granted' as NotificationPermission, subscribed = false } = {}) {
+  let active = subscribed
+  const subscription = {
+    endpoint: 'https://push.example.com/abc',
+    toJSON: () => ({ endpoint: 'https://push.example.com/abc', expirationTime: null, keys: { p256dh: 'p', auth: 'a' } }),
+    unsubscribe: vi.fn(async () => {
+      active = false
+      return true
+    }),
+  }
+  const pushManager = {
+    getSubscription: vi.fn(async () => (active ? subscription : null)),
+    subscribe: vi.fn(async (_options: PushSubscriptionOptionsInit) => {
+      active = true
+      return subscription
+    }),
+  }
+  const registration = { pushManager }
+  const serviceWorker = {
+    register: vi.fn(async (_url: string) => registration),
+    getRegistration: vi.fn(async () => registration),
+    ready: Promise.resolve(registration),
+  }
+  const notification = {
+    permission,
+    requestPermission: vi.fn(async () => {
+      if (notification.permission === 'default') notification.permission = 'granted'
+      return notification.permission
+    }),
+  }
+  vi.stubGlobal('navigator', { userAgent: 'test', maxTouchPoints: 0, serviceWorker })
+  vi.stubGlobal('PushManager', class {})
+  vi.stubGlobal('Notification', notification)
+  return { subscription, pushManager, serviceWorker, notification }
 }

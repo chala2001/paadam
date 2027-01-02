@@ -1,0 +1,29 @@
+name: Push reminders
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: push-reminders
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    # Off until the setup in docs/DEPLOY.md
+    if: vars.PUSH_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 15
+    steps:
+      - name: Send due reminders
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          curl --fail --silent --show-error -X POST "${{ vars.API_ORIGIN }}/api/push/run" \
+            -H "X-Requested-With: paadam" -H "X-Cron-Secret: $CRON_SECRET" \
+            --retry 5 --retry-delay 15 --retry-all-errors --max-time 120
