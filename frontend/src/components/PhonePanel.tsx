@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { usePhone, useSetPhone, type PhoneApp, type PhoneDay } from '../api/phone'
 import { text } from '../text'
@@ -128,6 +129,7 @@ export default function PhonePanel() {
   const t = text.phone
   const phone = usePhone()
   const setPhone = useSetPhone()
+  const client = useQueryClient()
   const [extra, setExtra] = useState<string[]>([])
   const [editing, setEditing] = useState(false)
 
@@ -148,7 +150,9 @@ export default function PhonePanel() {
   const left = data.limit - data.total
 
   function tap(item: PhoneApp) {
-    setPhone.mutate({ day: data.day, app: item.app, minutes: Math.min(MAX_MINUTES, item.minutes + STEP) })
+    const latest = client.getQueryData<PhoneDay>(['phone'])?.apps.find((other) => other.app === item.app)
+    const minutes = Math.min(MAX_MINUTES, (latest ?? item).minutes + STEP)
+    setPhone.mutate({ day: data.day, app: item.app, minutes })
   }
 
   return (
