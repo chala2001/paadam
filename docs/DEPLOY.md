@@ -146,6 +146,35 @@ Repository variables:
 
 Secrets: `MIGRATION_DATABASE_URL` (Neon direct), `RENDER_DEPLOY_HOOK_URL`, `RENDER_API_KEY`, `CLOUDFLARE_API_TOKEN`. Set them with `gh secret set NAME`, never in an issue or chat log.
 
+## 8. Web push
+
+Make the keys once:
+
+```bash
+cd backend
+python -m scripts.vapid
+```
+
+Render environment:
+
+| Key | Value |
+|---|---|
+| `VAPID_PUBLIC_KEY` | from the command above |
+| `VAPID_PRIVATE_KEY` | from the command above |
+| `VAPID_SUBJECT` | `mailto:` address or `https` URL |
+| `CRON_SECRET` | output of `openssl rand -base64 48` |
+
+GitHub:
+
+| Name | Type | Value |
+|---|---|---|
+| `CRON_SECRET` | `production` environment secret | same as on Render |
+| `PUSH_ENABLED` | repository variable | `true`, last |
+
+`.github/workflows/push-reminders.yml` calls `/api/push/run` every 5 minutes. GitHub can start it late. It pauses scheduled workflows after 60 days without repo activity; enable it again on the Actions tab.
+
+On iPhone (iOS 16.4 or later), add Paadam to the Home Screen first, then turn reminders on from there.
+
 ## When it fails
 
 - Tests: fix on a branch and open a new PR. Nothing was deployed.

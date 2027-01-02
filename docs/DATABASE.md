@@ -1,6 +1,6 @@
 # Database
 
-PostgreSQL 17. 11 tables. Migrations are in `backend/alembic/versions`. Login is in `docs/AUTH.md`.
+PostgreSQL 17. 13 tables. Migrations are in `backend/alembic/versions`. Login is in `docs/AUTH.md`.
 
 ## Tables
 
@@ -13,6 +13,8 @@ erDiagram
   users ||--o{ study_sessions : owns
   users ||--o{ phone_logs : owns
   users ||--o{ slot_checks : owns
+  users ||--o{ push_subscriptions : owns
+  users ||--o{ push_sent : owns
   subjects ||--o{ units : has
   subjects ||--o{ notes : has
   subjects ||--o{ marks : has
@@ -41,6 +43,10 @@ erDiagram
     smallint daily_study_minutes
     smallint daily_phone_minutes
     bool setup_done
+    bool push_slots
+    bool push_morning
+    bool push_evening
+    bool push_phone
     timestamptz created_at
   }
   subjects {
@@ -120,6 +126,20 @@ erDiagram
     date taken_on
     int mark "0 to 100"
   }
+  push_subscriptions {
+    bigint id PK
+    bigint user_id FK
+    text endpoint UK
+    text p256dh
+    text auth
+    timestamptz created_at
+  }
+  push_sent {
+    bigint user_id PK,FK
+    text kind PK "slot morning evening phone"
+    bigint ref PK "slot id or 0"
+    date day PK
+  }
 ```
 
 | Table | Holds | Written by |
@@ -135,6 +155,8 @@ erDiagram
 | phone_logs | Minutes per app per day | Focus, phone panel |
 | notes | Notes, mistakes and plans | Subject page |
 | marks | Exam marks | Progress |
+| push_subscriptions | Devices that get reminders, 5 per student | Settings |
+| push_sent | Reminders already sent, kept 14 days | Reminder run, phone save |
 
 ## Rules in the database
 
